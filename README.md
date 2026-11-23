@@ -160,7 +160,7 @@ Shared files apply to every package. They only change when something project-wid
 | `project_personnel.txt` | the EVOME PI changes, or a PI's ORCID or affiliation changes |
 | `award.txt` | an award is added, or the award title changes |
 | `project_keywords.txt` | a keyword should be added to or removed from every package |
-| `project_ethics.txt` | a project-wide permit (land use, right-of-way, Fish Habitat Permit, IRB) is renewed, replaced, or added |
+| `project_ethics.txt` | a project-wide permit (land use, right-of-way, Fish Habitat Permit) is renewed, replaced, or added |
 | `ethics_<krewe>.txt` | a krewe permit or IACUC protocol is renewed, replaced, or added; add a new file for a krewe that gets its own permits; delete a file only if that krewe's permits no longer apply to any package |
 | `sites.txt` | a site is added to or changed in the dashboard's sites table; replace the file with the dashboard's current sites table |
 | `units_map.txt` | `template` stops with `no EML unit for: ...`; keep the header row even when there are no other rows |
@@ -205,11 +205,11 @@ National Science Foundation	https://doi.org/10.13039/100000001	2320675	BII: Evol
 
 ### project_ethics.txt and ethics_<krewe>.txt
 
-Text for the ADC's required Ethical Research Practices field. `project_ethics.txt` covers permits and approvals that apply to all of EVOME (land access, IRB). Each `ethics_<krewe>.txt` covers permits for one krewe and is added after `project_ethics.txt` for any package with data from that krewe (the `krewe` field in the datasheet export). A package's own `ethics.txt` replaces all of these.
+Text for the ADC's required Ethical Research Practices field. `project_ethics.txt` covers permits and approvals that apply to all of EVOME (land access and stream monitoring). Each `ethics_<krewe>.txt` covers permits for one krewe and is added after `project_ethics.txt` for any package with data from that krewe (the `krewe` field in the datasheet export). A package's own `ethics.txt` replaces all of these.
 
 | file | permits |
 |---|---|
-| `project_ethics.txt` | AK DNR Land Use Permit LAS 35331; BLM right-of-way AKAK106721039 (gradient); ADF&G Fish Habitat Permit FH25-III-0067 (stream gages and data loggers); NUGG Native allotment permission; UConn IRB exemption NHSR25-0127 |
+| `project_ethics.txt` | AK DNR Land Use Permit LAS 35331; BLM right-of-way AKAK106721039 (gradient); ADF&G Fish Habitat Permit FH25-III-0067 (stream gages and data loggers); NUGG Native allotment permission |
 | `ethics_fish_krewe.txt` | ADF&G Aquatic Resource Permits SF2024-144, SF2025-083, SF2026-156; ADF&G propagative permit P-26-024; MBL IACUC 25-25; UAF IACUC 2415673-3 |
 | `ethics_bird_krewe.txt` | ADF&G Scientific Permits 25-089 and 26-002; federal bird banding permit 24496; UNR IACUC 24-12-1233; Columbia IACUC AC-AACH5851 |
 | `ethics_willow_krewe.txt` | BLM right-of-way AKAK106782607 (willow common garden) |
