@@ -19,8 +19,8 @@ EVOME will archive many packages that share the same project, funding, permits, 
 - [Requirements](#requirements) - R packages and accounts
 - [Directory layout](#directory-layout) - where shared files, the package template, and packages live
 - [Which files to edit](#which-files-to-edit) - what to fill in, keep, or delete for a new package, for files added to an existing package, and for shared files
-- [Shared file formats](#shared-file-formats) - format and content of each file in `shared/`
-- [Package file formats](#package-file-formats) - format and content of each file in a package directory
+- [Shared file formats](shared/README.md) - format and content of each file in `shared/`
+- [Package file formats](package_template/README.md) - format and content of each file in a package directory
 - [Usage](#usage) - running `template`, `eml`, and `upload`
 - [Adding data files to a package on the ADC](#adding-data-files-to-a-package-on-the-adc) - eg a new season added to a published package
 - [Checks](#checks) - what stops the script before anything is uploaded
@@ -73,7 +73,8 @@ remotes::install_github('EDIorg/EMLassemblyline')
 ```
 evome_adc/
 ├── adc_package.R
-├── shared/                         # used by every package; see "Shared files"
+├── shared/                         # used by every package
+│   ├── README.md                   # format of each shared file
 │   ├── project_personnel.txt
 │   ├── project_keywords.txt
 │   ├── award.txt
@@ -84,6 +85,7 @@ evome_adc/
 │   ├── sites.txt
 │   └── units_map.txt
 ├── package_template/               # copied to start each new package; never run directly
+│   ├── README.md                   # format of each package file
 │   ├── package_info.txt
 │   ├── abstract.txt
 │   ├── methods.txt
@@ -133,7 +135,7 @@ Then go through every file in the new directory:
 | `personnel.txt` | yes | replace the placeholder rows with this package's creators and contact; add or delete rows as needed |
 | `keywords.txt` | no | replace the placeholder row with keywords for this package, or delete the file if there are none |
 | `tables.txt` | no, but curators will ask for it | one row per cleaned data file; delete the file only if descriptions will be added later in the ADC web editor |
-| `ethics.txt` | no; not in the template | create only if the shared and krewe statements don't describe this package (see [ethics.txt](#ethicstxt-optional)) |
+| `ethics.txt` | no; not in the template | create only if the shared and krewe statements don't describe this package (see [ethics.txt](package_template/README.md#ethicstxt-optional)) |
 | `dashboard/` | yes | add the cleaned data, datasheet metadata, and variable metadata exports for every data file in the package |
 
 Do not edit `templates/` or `eml/`. They are rebuilt from the files above each time `template` and `eml` run. The one exception is the `definition` column in `templates/catvars_*.txt` (see [1. template](#1-template)).
@@ -166,170 +168,6 @@ Shared files apply to every package. They only change when something project-wid
 | `units_map.txt` | `template` stops with `no EML unit for: ...`; keep the header row even when there are no other rows |
 
 Permits and IACUC protocols are renewed on their own schedules, and NSF permit reporting is due each March 1. Check the ethics files against the [permits folder](https://drive.google.com/drive/u/0/folders/1kt8PG7oV9Jjkd4w6FJ3j3mDAesk7KyAM) before each round of submissions.
-
----
-
-## Shared file formats
-
-Format and content of each file in `shared/`.
-
-### project_personnel.txt
-
-The EVOME project PI, in the EMLassemblyline personnel format (see [personnel.txt](#personneltxt) under package files). These rows are added to every package's personnel, ahead of the package's own rows, so the project title and funding are the same for every package. Creators and contacts go in each package's `personnel.txt`.
-
-```
-givenName	middleInitial	surName	organizationName	electronicMailAddress	userId	role	projectTitle	fundingAgency	fundingNumber
-Linda	A	Deegan	Woodwell Climate Research Center	ldeegan@woodwellclimate.org	0000-0002-1017-9599	PI	BII: Evolving Meta-Ecosystems in the Arctic	National Science Foundation	2320675
-```
-
-### project_keywords.txt
-
-Keywords added to every package. Keywords for a single package go in that package's `keywords.txt`. `keywordThesaurus` can be left blank.
-
-```
-keyword	keywordThesaurus
-EVOME	
-Evolving Meta-Ecosystems Institute	
-Arctic	
-Alaska	
-```
-
-### award.txt
-
-NSF award(s) for the project. This is what fills the ADC "Funding" field and what the EVOME portal's Award Number rule matches on.
-
-```
-funderName	funderIdentifier	awardNumber	title	awardUrl
-National Science Foundation	https://doi.org/10.13039/100000001	2320675	BII: Evolving Meta-Ecosystems in the Arctic	https://www.nsf.gov/awardsearch/showAward?AWD_ID=2320675
-```
-
-### project_ethics.txt and ethics_<krewe>.txt
-
-Text for the ADC's required Ethical Research Practices field. `project_ethics.txt` covers permits and approvals that apply to all of EVOME (land access and stream monitoring). Each `ethics_<krewe>.txt` covers permits for one krewe and is added after `project_ethics.txt` for any package with data from that krewe (the `krewe` field in the datasheet export). A package's own `ethics.txt` replaces all of these.
-
-| file | permits |
-|---|---|
-| `project_ethics.txt` | AK DNR Land Use Permit LAS 35331; BLM right-of-way AKAK106721039 (gradient); ADF&G Fish Habitat Permit FH25-III-0067 (stream gages and data loggers); NUGG Native allotment permission |
-| `ethics_fish_krewe.txt` | ADF&G Aquatic Resource Permits SF2024-144, SF2025-083, SF2026-156; ADF&G propagative permit P-26-024; MBL IACUC 25-25; UAF IACUC 2415673-3 |
-| `ethics_bird_krewe.txt` | ADF&G Scientific Permits 25-089 and 26-002; federal bird banding permit 24496; UNR IACUC 24-12-1233; Columbia IACUC AC-AACH5851 |
-| `ethics_willow_krewe.txt` | BLM right-of-way AKAK106782607 (willow common garden) |
-
-Statements follow the convention of other ADC datasets: the issuing agency or institution and the permit or protocol number, without approval dates. Permit numbers come from the EVOME shared drive under Field planning > Safety and permits > [Permits](https://drive.google.com/drive/u/0/folders/1kt8PG7oV9Jjkd4w6FJ3j3mDAesk7KyAM). Update these files when permits are renewed or new ones are issued, and add a file for any krewe that gets its own permits (eg `ethics_insect_krewe.txt`).
-
-Example (`project_ethics.txt`):
-
-```
-Work was conducted under Alaska Department of Natural Resources Land Use Permit LAS 35331, Bureau of Land Management right-of-way AKAK106721039, and Alaska Department of Fish and Game Fish Habitat Permit FH25-III-0067. ...
-```
-
-### sites.txt
-
-The EVOME sites table, in the same format as the dashboard's sites file. Every `site` code in the data must be in this table, and so must any `site_key` values. `latlong` is "latitude, longitude" in decimal degrees.
-
-```
-site_key	site_label	site	region	latlong	river_name	site_priority
-23afee40	Toolik River (TOOL)	TOOL	CEBRO	"68.65145, -149.32234"	Toolik River	secondary
-e23724e3	Toolik Lake Inlet (TLIN)	TLIN	CEBRO	"68.627229, -149.593435"	Toolik Inlet	secondary
-be52aa83	Imnaviat Creek (IMNA)	IMNA	CEBRO	"68.643784, -149.343292"	Imnaviat Creek	secondary
-```
-
-### units_map.txt
-
-Adds to or overrides the conversion from dashboard units to EML standard units (see [Units](#units)). Only needed when the `template` step stops with `no EML unit for: ...`.
-
-- `dashboard_unit` - the unit exactly as written in the `units` column of the dashboard's `_metadata_variables.csv` (the same text shown in the error)
-- `eml_unit` - the matching name from the EML unit dictionary
-
-```
-dashboard_unit	eml_unit
-mm/day	millimeterPerDay
-```
-
-To find EML unit names in R:
-
-```r
-units <- EML::get_unitList()$units
-units[grepl('day', units$id, ignore.case=TRUE), c('id', 'unitType')]
-```
-
-The file can be edited in a text editor or a spreadsheet; if using a spreadsheet, save it as tab-delimited text with UTF-8 encoding. Units that are not in the EML dictionary are not supported by this script.
-
----
-
-## Package file formats
-
-Format and content of each file in a package directory.
-
-### package_info.txt
-
-Tab-delimited key/value pairs with no header.
-
-- `title` - include the topic, location, and dates; write out abbreviations. The ADC requires 7-40 words and recommends 20 or fewer; `eml` stops if the title is outside 7-40 words
-- `sensitivity` - one of `non-sensitive`, `de-identified`, `sensitive`
-
-```
-title	Willow growth and survival in a common garden at Toolik Field Station, Alaska, 2025
-sensitivity	non-sensitive
-```
-
-Not used when adding files to a package already on the ADC.
-
-### abstract.txt and methods.txt
-
-Plain text. The abstract summarizes what the data are and why they were collected; the ADC requires at least 100 words, and `eml` stops if it is shorter. The methods describe how the data were collected and processed, including QA/QC through the EVOME dashboard.
-
-### personnel.txt
-
-Creators and contacts for this package, in the EMLassemblyline personnel format. Each person needs one row per role. The PI row(s) in `shared/project_personnel.txt` are added automatically.
-
-- `creator` - listed as an author in the data citation, in row order (at least one required)
-- `contact` - point of contact for questions about the data (at least one required)
-- any other role (eg `field technician`) is listed as an associated party
-
-`userId` is the person's ORCID ID, eg `0000-0002-1017-9599`; it can be left blank for people without one. The full URL (`https://orcid.org/0000-0002-1017-9599`) is also accepted; anything else stops `template`. Each contact needs an `electronicMailAddress`. `projectTitle`, `fundingAgency`, and `fundingNumber` are only used for PI rows and can be left blank.
-
-When adding files to a package already on the ADC, creators who are not already listed on the package are added to its citation; contacts are not changed.
-
-```
-givenName	middleInitial	surName	organizationName	electronicMailAddress	userId	role	projectTitle	fundingAgency	fundingNumber
-Jane	A	Doe	University of Connecticut	jane.doe@uconn.edu	0000-0000-0000-0000	creator			
-Sam		River	University of Alaska Fairbanks	sriver@alaska.edu	0000-0000-0000-0001	creator			
-Jane	A	Doe	University of Connecticut	jane.doe@uconn.edu	0000-0000-0000-0000	contact			
-```
-
-### keywords.txt (optional)
-
-Keywords for this package only, in the same format as `shared/project_keywords.txt`. Add one row per keyword; they are combined with the shared keywords when `template` runs.
-
-```
-keyword	keywordThesaurus
-willow	
-Salix	
-common garden	
-```
-
-The `krewe` from each datasheet export is also added as a keyword (eg `willow_krewe` becomes "willow krewe").
-
-### ethics.txt (optional)
-
-Not part of `package_template/`. Create it only when `shared/project_ethics.txt` plus the krewe statements would be wrong for this package, eg data collected under a permit that is not in the shared files. When present, it replaces all of the shared statements for this package, so it must include every permit that applies. Plain text, one paragraph.
-
-### tables.txt (optional)
-
-A short description of each cleaned data file. Files without a description use their file name as the description, which curators will ask to have replaced.
-
-```
-file	description
-willow_growth_2025_p01.txt	Height, canopy, and survival of willow cuttings measured in the Toolik common garden, 2025
-```
-
-### dashboard/
-
-Three exports from the [EVOME dashboard](https://ai.studio/apps/30e7508e-9458-452d-859c-ca6c45c25a6a) for each data file in the package:
-
-- `<base>.txt` - cleaned tab-delimited data. It must have a `site` column with the EVOME site code (eg `CHAN`) for every record
-- `<base>_metadata_datasheet.csv` - one row of datasheet-level metadata. Its `license` must be exactly `CC0-1.0` (the dashboard default) or `CC-BY-4.0`, the only licenses the ADC accepts, and must be the same for every file in the package
-- `<base>_metadata_variables.csv` - one row per column
 
 ---
 
@@ -598,7 +436,7 @@ A numeric column with any other unit stops the `template` step:
 Error: no EML unit for: mm/day (in willow_growth_2025_p01.txt); add to shared/units_map.txt
 ```
 
-To fix this, add a row to `shared/units_map.txt` that pairs the unit with its EML name. [units_map.txt](#units_maptxt) has the format and an R command for looking up EML unit names.
+To fix this, add a row to `shared/units_map.txt` that pairs the unit with its EML name. [units_map.txt](shared/README.md#units_maptxt) has the format and an R command for looking up EML unit names.
 
 ### Locations
 

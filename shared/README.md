@@ -1,0 +1,84 @@
+# Shared files
+
+Format and content of each file in `shared/`. These files are used by every package; [When to edit shared files](../README.md#when-to-edit-shared-files) lists when each one changes.
+
+## project_personnel.txt
+
+The EVOME project PI, in the EMLassemblyline personnel format (see [personnel.txt](../package_template/README.md#personneltxt)). These rows are added to every package's personnel, ahead of the package's own rows, so the project title and funding are the same for every package. Creators and contacts go in each package's `personnel.txt`.
+
+```
+givenName	middleInitial	surName	organizationName	electronicMailAddress	userId	role	projectTitle	fundingAgency	fundingNumber
+Linda	A	Deegan	Woodwell Climate Research Center	ldeegan@woodwellclimate.org	0000-0002-1017-9599	PI	BII: Evolving Meta-Ecosystems in the Arctic	National Science Foundation	2320675
+```
+
+## project_keywords.txt
+
+Keywords added to every package. Keywords for a single package go in that package's `keywords.txt`. `keywordThesaurus` can be left blank.
+
+```
+keyword	keywordThesaurus
+EVOME	
+Evolving Meta-Ecosystems Institute	
+Arctic	
+Alaska	
+```
+
+## award.txt
+
+NSF award(s) for the project. This is what fills the ADC "Funding" field and what the EVOME portal's Award Number rule matches on.
+
+```
+funderName	funderIdentifier	awardNumber	title	awardUrl
+National Science Foundation	https://doi.org/10.13039/100000001	2320675	BII: Evolving Meta-Ecosystems in the Arctic	https://www.nsf.gov/awardsearch/showAward?AWD_ID=2320675
+```
+
+## project_ethics.txt and ethics_<krewe>.txt
+
+Text for the ADC's required Ethical Research Practices field. `project_ethics.txt` covers permits and approvals that apply to all of EVOME (land access and stream monitoring). Each `ethics_<krewe>.txt` covers permits for one krewe and is added after `project_ethics.txt` for any package with data from that krewe (the `krewe` field in the datasheet export). A package's own `ethics.txt` replaces all of these.
+
+| file | permits |
+|---|---|
+| `project_ethics.txt` | AK DNR Land Use Permit LAS 35331; BLM right-of-way AKAK106721039 (gradient); ADF&G Fish Habitat Permit FH25-III-0067 (stream gages and data loggers); NUGG Native allotment permission |
+| `ethics_fish_krewe.txt` | ADF&G Aquatic Resource Permits SF2024-144, SF2025-083, SF2026-156; ADF&G propagative permit P-26-024; MBL IACUC 25-25; UAF IACUC 2415673-3 |
+| `ethics_bird_krewe.txt` | ADF&G Scientific Permits 25-089 and 26-002; federal bird banding permit 24496; UNR IACUC 24-12-1233; Columbia IACUC AC-AACH5851 |
+| `ethics_willow_krewe.txt` | BLM right-of-way AKAK106782607 (willow common garden) |
+
+Statements follow the convention of other ADC datasets: the issuing agency or institution and the permit or protocol number, without approval dates. Permit numbers come from the EVOME shared drive under Field planning > Safety and permits > [Permits](https://drive.google.com/drive/u/0/folders/1kt8PG7oV9Jjkd4w6FJ3j3mDAesk7KyAM). Update these files when permits are renewed or new ones are issued, and add a file for any krewe that gets its own permits (eg `ethics_insect_krewe.txt`).
+
+Example (`project_ethics.txt`):
+
+```
+Work was conducted under Alaska Department of Natural Resources Land Use Permit LAS 35331, Bureau of Land Management right-of-way AKAK106721039, and Alaska Department of Fish and Game Fish Habitat Permit FH25-III-0067. ...
+```
+
+## sites.txt
+
+The EVOME sites table, in the same format as the dashboard's sites file. Every `site` code in the data must be in this table, and so must any `site_key` values. `latlong` is "latitude, longitude" in decimal degrees.
+
+```
+site_key	site_label	site	region	latlong	river_name	site_priority
+23afee40	Toolik River (TOOL)	TOOL	CEBRO	"68.65145, -149.32234"	Toolik River	secondary
+e23724e3	Toolik Lake Inlet (TLIN)	TLIN	CEBRO	"68.627229, -149.593435"	Toolik Inlet	secondary
+be52aa83	Imnaviat Creek (IMNA)	IMNA	CEBRO	"68.643784, -149.343292"	Imnaviat Creek	secondary
+```
+
+## units_map.txt
+
+Adds to or overrides the conversion from dashboard units to EML standard units (see [Units](../README.md#units)). Only needed when the `template` step stops with `no EML unit for: ...`.
+
+- `dashboard_unit` - the unit exactly as written in the `units` column of the dashboard's `_metadata_variables.csv` (the same text shown in the error)
+- `eml_unit` - the matching name from the EML unit dictionary
+
+```
+dashboard_unit	eml_unit
+mm/day	millimeterPerDay
+```
+
+To find EML unit names in R:
+
+```r
+units <- EML::get_unitList()$units
+units[grepl('day', units$id, ignore.case=TRUE), c('id', 'unitType')]
+```
+
+The file can be edited in a text editor or a spreadsheet; if using a spreadsheet, save it as tab-delimited text with UTF-8 encoding. Units that are not in the EML dictionary are not supported by this script.

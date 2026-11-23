@@ -1,0 +1,74 @@
+# Package files
+
+Format and content of each file in a package directory. A package starts as a copy of `package_template/`; [Which files to edit](../README.md#which-files-to-edit) lists which files to fill in, keep, or delete. This README is not used by the script and can be deleted from a package copy.
+
+## package_info.txt
+
+Tab-delimited key/value pairs with no header.
+
+- `title` - include the topic, location, and dates; write out abbreviations. The ADC requires 7-40 words and recommends 20 or fewer; `eml` stops if the title is outside 7-40 words
+- `sensitivity` - one of `non-sensitive`, `de-identified`, `sensitive`
+
+```
+title	Willow growth and survival in a common garden at Toolik Field Station, Alaska, 2025
+sensitivity	non-sensitive
+```
+
+Not used when adding files to a package already on the ADC.
+
+## abstract.txt and methods.txt
+
+Plain text. The abstract summarizes what the data are and why they were collected; the ADC requires at least 100 words, and `eml` stops if it is shorter. The methods describe how the data were collected and processed, including QA/QC through the EVOME dashboard.
+
+## personnel.txt
+
+Creators and contacts for this package, in the EMLassemblyline personnel format. Each person needs one row per role. The PI row(s) in `shared/project_personnel.txt` are added automatically.
+
+- `creator` - listed as an author in the data citation, in row order (at least one required)
+- `contact` - point of contact for questions about the data (at least one required)
+- any other role (eg `field technician`) is listed as an associated party
+
+`userId` is the person's ORCID ID, eg `0000-0002-1017-9599`; it can be left blank for people without one. The full URL (`https://orcid.org/0000-0002-1017-9599`) is also accepted; anything else stops `template`. Each contact needs an `electronicMailAddress`. `projectTitle`, `fundingAgency`, and `fundingNumber` are only used for PI rows and can be left blank.
+
+When adding files to a package already on the ADC, creators who are not already listed on the package are added to its citation; contacts are not changed.
+
+```
+givenName	middleInitial	surName	organizationName	electronicMailAddress	userId	role	projectTitle	fundingAgency	fundingNumber
+Jane	A	Doe	University of Connecticut	jane.doe@uconn.edu	0000-0000-0000-0000	creator			
+Sam		River	University of Alaska Fairbanks	sriver@alaska.edu	0000-0000-0000-0001	creator			
+Jane	A	Doe	University of Connecticut	jane.doe@uconn.edu	0000-0000-0000-0000	contact			
+```
+
+## keywords.txt (optional)
+
+Keywords for this package only, in the same format as `shared/project_keywords.txt`. Add one row per keyword; they are combined with the shared keywords when `template` runs.
+
+```
+keyword	keywordThesaurus
+willow	
+Salix	
+common garden	
+```
+
+The `krewe` from each datasheet export is also added as a keyword (eg `willow_krewe` becomes "willow krewe").
+
+## ethics.txt (optional)
+
+Not part of `package_template/`. Create it only when `shared/project_ethics.txt` plus the krewe statements would be wrong for this package, eg data collected under a permit that is not in the shared files. When present, it replaces all of the shared statements for this package, so it must include every permit that applies. Plain text, one paragraph.
+
+## tables.txt (optional)
+
+A short description of each cleaned data file. Files without a description use their file name as the description, which curators will ask to have replaced.
+
+```
+file	description
+willow_growth_2025_p01.txt	Height, canopy, and survival of willow cuttings measured in the Toolik common garden, 2025
+```
+
+## dashboard/
+
+Three exports from the [EVOME dashboard](https://ai.studio/apps/30e7508e-9458-452d-859c-ca6c45c25a6a) for each data file in the package:
+
+- `<base>.txt` - cleaned tab-delimited data. It must have a `site` column with the EVOME site code (eg `CHAN`) for every record
+- `<base>_metadata_datasheet.csv` - one row of datasheet-level metadata. Its `license` must be exactly `CC0-1.0` (the dashboard default) or `CC-BY-4.0`, the only licenses the ADC accepts, and must be the same for every file in the package
+- `<base>_metadata_variables.csv` - one row per column
