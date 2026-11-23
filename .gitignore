@@ -1,0 +1,14 @@
+# track only the script, docs, shared files, and package template;
+# package directories hold data and EML that go to the ADC, not GitHub
+/*
+!/.gitignore
+!/README.md
+!/adc_package.R
+!/shared/
+!/package_template/
+
+# R and macOS files
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store

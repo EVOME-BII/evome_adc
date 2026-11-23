@@ -1,0 +1,2 @@
+file	description
+<registered_filename>.txt	<one-line description of the data file>

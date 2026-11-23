@@ -1,0 +1,2 @@
+title	<Topic>, <location>, Alaska, <years>
+sensitivity	non-sensitive
