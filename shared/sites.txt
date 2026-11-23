@@ -1,40 +1,41 @@
-site_key	site_label	site	region	latlong	river_name	site_priority
-dc6595c2	Chandalar Spring (CHAN)	CHAN	SOBRO	"68.108410, -149.527510"	Chandalar Spring	core
-998a6fd6	Chris Creek (CHRI)	CHRI	NOBRO	"69.207080, -148.803050"	Chris Creek	core
-d9fe79f1	Clara Creek (CLAR)	CLAR	SOBRO	"67.272008, -150.176311"	Clara Creek	core
-11991623	Dan Creek (DANC)	DANC	NOBRO	"69.098617, -148.833804"	Dan Creek	core
-d6cc88b4	Douglas Creek (DOUG)	DOUG	SOBRO	"66.855837, -150.563028"	Douglas Creek	core
-54fa6f2c	Fairbanks (FAIR)	FAIR	SOBRO_GENETICS	"64.843135, -147.810706"	Fairbanks	genetics only
-bfa2bbe8	Fish Creek (FISH)	FISH	SOBRO	"66.5239, -150.7498"	Fish Creek	core
-3924f99c	Galbraith Aufeis Spring (GALB)	GALB	CEBRO	"68.47728, -149.52603"	Galbraith Aufeis Spring	core
-818c0dbb	Grayling Creek (GRAY)	GRAY	SOBRO	"66.93815, -150.40836"	Grayling Creek	core
-5212e6dd	Happy Valley Creek (HAPP)	HAPP	NOBRO	"69.14577, -148.8432"	Happy Valley Creek	core
-bee90388	Hershey Creek (HERS)	HERS	CEBRO	"68.63968, -149.42268"	Hershey Creek	core
-be52aa83	Imnaviat Creek (IMNA)	IMNA	CEBRO	"68.643784, -149.343292"	Imnaviat Creek	secondary
-9507678a	Linda Creek (LIND)	LIND	SOBRO	"67.519570, -149.845600"	Linda Creek	secondary
-5ec5527a	Lower Oksrukuyik Creek (LOKS)	LOKS	NOBRO_GENETICS	"68.856808, -148.840668"	Middle Oksrukuyik Creek	genetics only
-49ff674f	Lupine Creek (LUPI)	LUPI	NOBRO	"69.304250, -148.739110"	Lupine Creek	secondary
-664e3c81	Milke Creek (MILK)	MILK	NOBRO	"69.16005, -148.83598"	Amelie Creek	core
-c53ade79	Nugget Creek (NUGG)	NUGG	SOBRO	"67.48898, -149.87453"	Nugget Creek	core
-4aae90bd	Sagwan Overlook (OVER)	OVER	NOBRO	"69.336650, -148.729750"	Sagwan Overlook	genetics only
-12322016	Rudy Creek (RUDY)	RUDY	CEBRO	"68.86745, -148.86365"	Elsa Creek	core
-1cb6a059	Sagwon (SAGW)	SAGW	NOBRO	"69.42525, -148.72481"	Sagwon Creek	core
-e23724e3	Toolik Lake Inlet (TLIN)	TLIN	CEBRO	"68.627229, -149.593435"	Toolik Inlet	secondary
-23afee40	Toolik River (TOOL)	TOOL	CEBRO	"68.65145, -149.32234"	Toolik River	secondary
-0eb50f04	Union Gulch (UNIO)	UNIO	SOBRO	"67.437744, -150.083201"	Union Gulch	secondary
-3cf50ba4	Upper Oksrukuyik Creek (UOKS)	UOKS	CEBRO	"68.67493, -149.12331"	Upper Oksrukuyik Creek	core
-4bf9e234	Prudhoe Bay Material Site (PRUD)	PRUD	NOBRO_GENETICS	"70.172497, -148.451102"	Prudhoe Bay Material Site	genetics only
-251c2c0c	Trevor Creek (TREV)	TREV	CEBRO_GENETICS	"68.285045, -149.368866"	Trevor Creek	genetics only
-cabe1824	Nutirwik Creek (NUTI)	NUTI	CEBRO_GENETICS	"67.934712, -149.820235"	Nutirwik Creek	genetics only
-fe197d1a	Farthest North Spruce (FNSP)	FNSP		"68.627466, -149.598598"	Farthest North Spruce	genetics only
-c4cc6698	Dietrich River (DIET)	DIET		"68.031163, -149.677909"	Dietrich River	genetics only
-8669aca6	Coldfoot (COLD)	COLD		"67.254450, -150.197680"	Coldfoot	birds
-cfc5afdf	Sag DOT (SDOT)	SDOT		"68.769180, -148.884310"	Sag DOT	birds
-062531ad	Ice Cut (ICEC)	ICEC		"69.015950, -148.825870"	Ice Cut	birds
-ff2ce7bf	Marion Cabin (MARI)	MARI		"67.322146, -150.143334"	Marion Cabin	birds
-8b29865a	Lake 301 (L301)	L301		"68.718284, -149.014206"	Lake 301	birds
-940b933d	S Sagwon (SSAG)	SSAG		"69.309280, -148.724610"	S Sagwon	birds
-bbea2178	Midpoint (MDPT)	MDPT		"69.258538, -148.766900"	Midpoint	birds
-2df2846c	Mile Marker 300 (M300)	M300		"68.714850, -149.022460"	Mile Marker 300	birds
-fadc55fc	Chapman Creek (CHAP)	CHAP		"67.055740, -150.350070"	Chapman Creek	birds
-5588af83	Roche Moutonn√©e Creek (ROCH)	ROCH		"68.373168, -149.316450"	Roche Moutonn√©e Creek	birds
+site_key	site_label	site	region	latlong	river_name	site_priority					
+dc6595c2	Chandalar Spring (CHAN)	CHAN	SOBRO	"68.108410, -149.527510"	Chandalar Spring	core					
+998a6fd6	Chris Creek (CHRI)	CHRI	NOBRO	"69.207080, -148.803050"	Chris Creek	core					
+d9fe79f1	Clara Creek (CLAR)	CLAR	SOBRO	"67.272008, -150.176311"	Clara Creek	core					
+11991623	Dan Creek (DANC)	DANC	NOBRO	"69.098617, -148.833804"	Dan Creek	core					
+d6cc88b4	Douglas Creek (DOUG)	DOUG	SOBRO	"66.855837, -150.563028"	Douglas Creek	core					
+54fa6f2c	Fairbanks (FAIR)	FAIR	SOBRO	"64.843135, -147.810706"	Fairbanks	genetics only					
+bfa2bbe8	Fish Creek (FISH)	FISH	SOBRO	"66.5239, -150.7498"	Fish Creek	core					
+3924f99c	Galbraith Aufeis Spring (GALB)	GALB	CEBRO	"68.47728, -149.52603"	Galbraith Aufeis Spring	core					
+818c0dbb	Grayling Creek (GRAY)	GRAY	SOBRO	"66.93815, -150.40836"	Grayling Creek	core					
+5212e6dd	Happy Valley Creek (HAPP)	HAPP	NOBRO	"69.14577, -148.8432"	Happy Valley Creek	core					
+bee90388	Hershey Creek (HERS)	HERS	CEBRO	"68.63968, -149.42268"	Hershey Creek	core					
+be52aa83	Imnaviat Creek (IMNA)	IMNA	CEBRO	"68.643784, -149.343292"	Imnaviat Creek	secondary					
+9507678a	Linda Creek (LIND)	LIND	SOBRO	"67.519570, -149.845600"	Linda Creek	secondary					
+5ec5527a	Lower Oksrukuyik Creek (LOKS)	LOKS	CEBRO	"68.856808, -148.840668"	Middle Oksrukuyik Creek	genetics only					
+49ff674f	Lupine Creek (LUPI)	LUPI	NOBRO	"69.304250, -148.739110"	Lupine Creek	secondary					
+664e3c81	Milke Creek (MILK)	MILK	NOBRO	"69.16005, -148.83598"	Amelie Creek	core					
+c53ade79	Nugget Creek (NUGG)	NUGG	SOBRO	"67.48898, -149.87453"	Nugget Creek	core					
+4aae90bd	Sagwan Overlook (OVER)	OVER	NOBRO	"69.336650, -148.729750"	Sagwan Overlook	genetics only					
+12322016	Rudy Creek (RUDY)	RUDY	CEBRO	"68.86745, -148.86365"	Elsa Creek	core					
+1cb6a059	Sagwon (SAGW)	SAGW	NOBRO	"69.42525, -148.72481"	Sagwon Creek	core					
+e23724e3	Toolik Lake Inlet (TLIN)	TLIN	CEBRO	"68.627229, -149.593435"	Toolik Inlet	secondary					
+23afee40	Toolik River (TOOL)	TOOL	CEBRO	"68.65145, -149.32234"	Toolik River	secondary					
+0eb50f04	Union Gulch (UNIO)	UNIO	SOBRO	"67.437744, -150.083201"	Union Gulch	secondary					
+3cf50ba4	Upper Oksrukuyik Creek (UOKS)	UOKS	CEBRO	"68.67493, -149.12331"	Upper Oksrukuyik Creek	core					
+4bf9e234	Prudhoe Bay Material Site (PRUD)	PRUD	NOBRO	"70.172497, -148.451102"	Prudhoe Bay Material Site	genetics only					
+251c2c0c	Trevor Creek (TREV)	TREV	CEBRO	"68.285045, -149.368866"	Trevor Creek	genetics only					
+cabe1824	Nutirwik Creek (NUTI)	NUTI	CEBRO	"67.934712, -149.820235"	Nutirwik Creek	genetics only					
+c4cc6698	Dietrich River (DIET)	DIET	SOBRO	"68.031163, -149.677909"	Dietrich River	genetics only					
+8669aca6	Coldfoot (COLD)	COLD	SOBRO	"67.254450, -150.197680"	Coldfoot	birds					
+cfc5afdf	Sag DOT (SDOT)	SDOT	CEBRO	"68.769180, -148.884310"	Sag DOT	birds					
+062531ad	Ice Cut (ICEC)	ICEC	NOBRO	"69.015950, -148.825870"	Ice Cut	birds					
+ff2ce7bf	Marion Cabin (MARI)	MARI	SOBRO	"67.322146, -150.143334"	Marion Cabin	birds					
+8b29865a	Lake 301 (L301)	L301	CEBRO	"68.718284, -149.014206"	Lake 301	birds					
+940b933d	S Sagwon (SSAG)	SSAG	NOBRO	"69.309280, -148.724610"	S Sagwon	birds					
+bbea2178	Midpoint (MDPT)	MDPT	NOBRO	"69.258538, -148.766900"	Midpoint	birds					
+2df2846c	Mile Marker 300 (M300)	M300	CEBRO	"68.714850, -149.022460"	Mile Marker 300	birds					
+fadc55fc	Chapman Creek (CHAP)	CHAP	SOBRO	"67.055740, -150.350070"	Chapman Creek	birds					
+5588af83	Roche Moutonnée Creek (ROCH)	ROCH	CEBRO	"68.373168, -149.316450"	Roche Moutonnée Creek	birds					
+ed92529a	South Fork Fish Creek (SFFI)	SFFI	SOBRO	"66.520680, -150.748840"	South Fork Fish Creek	secondary					
+d7560ac5	East Douglas Creek (EDUG)	EDUG	SOBRO	"66.855420, -150.558320"	East Douglas Creek	core					
