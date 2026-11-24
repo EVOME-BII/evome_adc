@@ -149,7 +149,8 @@ Copy `package_template/` to a new directory as above. Only some files are used (
 | `personnel.txt` | yes | creators of the new data files and one contact |
 | `tables.txt` | no, but curators will ask for it | one row per new data file |
 | `dashboard/` | yes | exports for the new data files only |
-| `package_info.txt`, `abstract.txt`, `methods.txt`, `keywords.txt` | no | delete; the existing package keeps its title, sensitivity, abstract, methods, and keywords |
+| `keywords.txt` | no | keywords to add for the new data files (eg a new site); keywords already on the package are kept. Delete the file if there are none to add |
+| `package_info.txt`, `abstract.txt`, `methods.txt` | no | delete; the existing package keeps its title, sensitivity, abstract, and methods |
 
 `fetch` adds an `existing/` directory with the package's current EML (see [Adding data files to a package on the ADC](#adding-data-files-to-a-package-on-the-adc)). Do not edit it.
 
@@ -314,7 +315,7 @@ Data files can be added to a package that is already on the ADC, eg a new season
 - a data table entry for each new file
 - the dates of the new files, by widening the package's date range
 - locations for any new sites or coordinates; a site already in the package has its bounding box widened to include the new data
-- keywords from `shared/project_keywords.txt` and the new files' krewes that aren't already in the package
+- keywords from `shared/project_keywords.txt`, the package's `keywords.txt`, and the new files' krewes that aren't already in the package; existing keywords are kept
 - creators from `personnel.txt` who aren't already listed (matched on ORCID, then name), added after the existing creators
 
 Everything else in the existing EML (title, abstract, methods, people, funding, ethics statement) is kept as is. Edit those in the ADC web form after the upload if they need to change, eg to update the title's years or to add permits for a krewe that was not in the package before.
