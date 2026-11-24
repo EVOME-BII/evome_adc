@@ -243,7 +243,12 @@ This writes `willow_growth/eml/willow_growth_metadata.xml` and validates it. It 
 
 - the NSF award(s) from `award.txt`, in the Funding field
 - the data sensitivity category from `package_info.txt`
-- the Ethical Research Practices statement from the package's `ethics.txt`, or, if the package has none, `shared/project_ethics.txt` plus the `ethics_<krewe>.txt` for each krewe in the package
+- the Ethical Research Practices statement from the package's `ethics.txt`, or, if the package has none, `shared/project_ethics.txt` plus the `ethics_<krewe>.txt` for each krewe in the package. `eml` prints which files were used, and lists any krewe in the package that has no `ethics_<krewe>.txt`:
+
+  ```
+  [1] "ethics statement from: shared/project_ethics.txt, shared/ethics_willow_krewe.txt"
+  [1] "no ethics file for krewe: insect_krewe (no krewe-specific permits added; create ethics_insect_krewe.txt in shared/ if there are any)"
+  ```
 - the license (CC0 or CC-BY, from the datasheet exports) as the Usage Rights text
 - the PI role as `principalInvestigator`
 

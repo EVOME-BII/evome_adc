@@ -634,9 +634,19 @@ add_adc_fields <- function(eml, info, shared_dir, krewes, license){
     # ethical research practices
     # package statement if there is one, otherwise shared statement + one for each krewe in the package
     ethics_files <- file.path(pkg_dir, 'ethics.txt')
-    if (!file.exists(ethics_files)){
-        ethics_files <- file.path(shared_dir, c('project_ethics.txt', paste0('ethics_', sort(unique(krewes)), '.txt')))
+    if (file.exists(ethics_files)){
+        print('ethics statement from: ethics.txt in the package directory (shared ethics files not used)')
+    } else {
+        krewes <- sort(unique(krewes))
+        no_file <- krewes[!file.exists(file.path(shared_dir, paste0('ethics_', krewes, '.txt')))]
+        ethics_files <- file.path(shared_dir, c('project_ethics.txt', paste0('ethics_', krewes, '.txt')))
         ethics_files <- ethics_files[file.exists(ethics_files)]
+        print(paste('ethics statement from:', paste(file.path(basename(shared_dir), basename(ethics_files)), collapse=', ')))
+        if (length(no_file) > 0){
+            print(paste0('no ethics file for krewe: ', paste(no_file, collapse=', '),
+                         ' (no krewe-specific permits added; create ', paste0('ethics_', no_file, '.txt', collapse=', '),
+                         ' in ', basename(shared_dir), '/ if there are any)'))
+        }
     }
     ethics <- paste(unlist(lapply(ethics_files, readLines, warn=FALSE, encoding='UTF-8')), collapse=' ')
     ethics <- gsub('\\s+', ' ', trimws(ethics))
@@ -865,6 +875,7 @@ build_eml <- function(){
     eml <- read_eml(eml_file)
     if (is_update()){
         eml <- merge_into_existing(read_eml(existing_eml), eml)
+        print('ethics statement kept from the package on the ADC; permits for a krewe new to the package are added in the ADC web form')
     } else {
         eml <- add_adc_fields(eml, info, shared_dir, sheets$krewe[sheets$krewe != ''], get_license(sheets))
     }
