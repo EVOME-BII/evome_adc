@@ -1,2 +1,2 @@
-title	<Topic>, <location>, Alaska, <years>
+title	<full dataset title, 7-40 words, describing WHAT was measured, WHERE, and WHEN; eg Soil moisture and extractable nitrogen in riparian and upland plots, North Slope, Alaska, 2025>
 sensitivity	non-sensitive

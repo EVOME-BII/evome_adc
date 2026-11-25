@@ -125,48 +125,48 @@ Copy `package_template/` to a new directory named for the package (lowercase, un
 cp -r package_template willow_growth
 ```
 
-Then go through every file in the new directory:
+Then go through every file in the new directory. The format of each file, with examples, is in **[package_template/README.md](package_template/README.md)**.
 
 | file | required | what to do |
 |---|---|---|
-| `package_info.txt` | yes | replace the placeholder title; set `sensitivity` |
-| `abstract.txt` | yes | replace the placeholder text |
-| `methods.txt` | yes | replace the placeholder text |
-| `personnel.txt` | yes | replace the placeholder rows with this package's creators and contact; add or delete rows as needed |
-| `keywords.txt` | no | replace the placeholder row with keywords for this package, or delete the file if there are none |
-| `tables.txt` | no, but curators will ask for it | one row per cleaned data file; delete the file only if descriptions will be added later in the ADC web editor |
-| `ethics.txt` | no; not in the template | create only if the shared and krewe statements don't describe this package (see [ethics.txt](package_template/README.md#ethicstxt-optional)) |
-| `dashboard/` | yes | add the cleaned data, datasheet metadata, and variable metadata exports for every data file in the package |
+| [`package_info.txt`](package_template/README.md#package_infotxt) | yes | replace the placeholder title; set `sensitivity` |
+| [`abstract.txt`](package_template/README.md#abstracttxt-and-methodstxt) | yes | replace the placeholder text |
+| [`methods.txt`](package_template/README.md#abstracttxt-and-methodstxt) | yes | replace the placeholder text |
+| [`personnel.txt`](package_template/README.md#personneltxt) | yes | replace the placeholder rows with this package's creators and contact; add or delete rows as needed |
+| [`keywords.txt`](package_template/README.md#keywordstxt-optional) | no | replace the placeholder row with keywords for this package, or delete the file if there are none |
+| [`tables.txt`](package_template/README.md#tablestxt-optional) | no, but curators will ask for it | one row per cleaned data file; delete the file only if descriptions will be added later in the ADC web editor |
+| [`ethics.txt`](package_template/README.md#ethicstxt-optional) | no; not in the template | create only if the shared and krewe statements don't describe this package (see [ethics.txt](package_template/README.md#ethicstxt-optional)) |
+| [`dashboard/`](package_template/README.md#dashboard) | yes | add the cleaned data, datasheet metadata, and variable metadata exports for every data file in the package |
 
 Do not edit `templates/` or `eml/`. They are rebuilt from the files above each time `template` and `eml` run. The one exception is the `definition` column in `templates/catvars_*.txt` (see [1. template](#1-template)).
 
 ### For files added to a package already on the ADC
 
-Copy `package_template/` to a new directory as above. Only some files are used (see [Adding data files to a package on the ADC](#adding-data-files-to-a-package-on-the-adc)):
+Copy `package_template/` to a new directory as above. Only some files are used (see [Adding data files to a package on the ADC](#adding-data-files-to-a-package-on-the-adc)). The format of each file, with examples, is in **[package_template/README.md](package_template/README.md)**.
 
 | file | required | what to do |
 |---|---|---|
-| `personnel.txt` | yes | creators of the new data files and one contact |
-| `tables.txt` | no, but curators will ask for it | one row per new data file |
-| `dashboard/` | yes | exports for the new data files only |
-| `keywords.txt` | no | keywords to add for the new data files (eg a new site); keywords already on the package are kept. Delete the file if there are none to add |
+| [`personnel.txt`](package_template/README.md#personneltxt) | yes | creators of the new data files and one contact |
+| [`tables.txt`](package_template/README.md#tablestxt-optional) | no, but curators will ask for it | one row per new data file |
+| [`dashboard/`](package_template/README.md#dashboard) | yes | exports for the new data files only |
+| [`keywords.txt`](package_template/README.md#keywordstxt-optional) | no | keywords to add for the new data files (eg a new site); keywords already on the package are kept. Delete the file if there are none to add |
 | `package_info.txt`, `abstract.txt`, `methods.txt` | no | delete; the existing package keeps its title, sensitivity, abstract, and methods |
 
 `fetch` adds an `existing/` directory with the package's current EML (see [Adding data files to a package on the ADC](#adding-data-files-to-a-package-on-the-adc)). Do not edit it.
 
 ### When to edit shared files
 
-Shared files apply to every package. They only change when something project-wide changes:
+Shared files apply to every package. They only change when something project-wide changes. The format of each file, with examples, is in **[shared/README.md](shared/README.md)**.
 
 | file | edit when |
 |---|---|
-| `project_personnel.txt` | the EVOME PI changes, or a PI's ORCID or affiliation changes |
-| `award.txt` | an award is added, or the award title changes |
-| `project_keywords.txt` | a keyword should be added to or removed from every package |
-| `project_ethics.txt` | a project-wide permit (land use, right-of-way, Fish Habitat Permit) is renewed, replaced, or added |
-| `ethics_<krewe>.txt` | a krewe permit or IACUC protocol is renewed, replaced, or added; add a new file for a krewe that gets its own permits; delete a file only if that krewe's permits no longer apply to any package |
-| `sites.txt` | a site is added to or changed in the dashboard's sites table; replace the file with the dashboard's current sites table |
-| `units_map.txt` | `template` stops with `no EML unit for: ...`; keep the header row even when there are no other rows |
+| [`project_personnel.txt`](shared/README.md#project_personneltxt) | the EVOME PI changes, or a PI's ORCID or affiliation changes |
+| [`award.txt`](shared/README.md#awardtxt) | an award is added, or the award title changes |
+| [`project_keywords.txt`](shared/README.md#project_keywordstxt) | a keyword should be added to or removed from every package |
+| [`project_ethics.txt`](shared/README.md#project_ethicstxt-and-ethics_krewetxt) | a project-wide permit (land use, right-of-way, Fish Habitat Permit) is renewed, replaced, or added |
+| [`ethics_<krewe>.txt`](shared/README.md#project_ethicstxt-and-ethics_krewetxt) | a krewe permit or IACUC protocol is renewed, replaced, or added; add a new file for a krewe that gets its own permits; delete a file only if that krewe's permits no longer apply to any package |
+| [`sites.txt`](shared/README.md#sitestxt) | a site is added to or changed in the dashboard's sites table; replace the file with the dashboard's current sites table |
+| [`units_map.txt`](shared/README.md#units_maptxt) | `template` stops with `no EML unit for: ...`; keep the header row even when there are no other rows |
 
 Permits and IACUC protocols are renewed on their own schedules, and NSF permit reporting is due each March 1. Check the ethics files against the [permits folder](https://drive.google.com/drive/u/0/folders/1kt8PG7oV9Jjkd4w6FJ3j3mDAesk7KyAM) before each round of submissions.
 
@@ -237,7 +237,7 @@ treatment	CTRL	Control plot, no warming
 treatment	WARM	Open-top chamber warming
 ```
 
-Re-running `template` rebuilds the attributes, geographic coverage, keywords, personnel, abstract, and methods templates from the dashboard exports, shared files, and package files, so changes belong in those files rather than in `templates/`. The exception is `catvars_*.txt`, which is not overwritten, so filled-in code definitions are kept. If a column is added or changes class, delete its `catvars_*.txt` file and re-run `template` to rebuild it.
+Re-running `template` rebuilds every file in `templates/` from the dashboard exports, shared files, and package files, so changes belong in those files rather than in `templates/`. The exception is the `definition` column of `catvars_*.txt`: `catvars_*.txt` is rebuilt from the current data, and definitions already filled in are kept for codes that are still in the data. Codes new to the data are added with a blank definition, and codes no longer in the data are dropped.
 
 ### 2. eml
 
@@ -362,6 +362,7 @@ The script stops with a message, before anything is uploaded, if:
 | check | step | why |
 |---|---|---|
 | placeholder text (`<...>`) is left in a package or shared file | `template`, `eml` | placeholders would end up in the published record |
+| a tab-delimited input file is missing a required column, a line is missing a required value, a line has more columns than the header, an `electronicMailAddress` is not an email address, or a `userId` is not an ORCID ID | `template`, `eml` | usually spaces typed in place of a tab, which puts values in the wrong columns; each line is listed and shown column by column as it was read |
 | a data file name has characters other than letters, numbers, hyphens, and underscores | `template`, `eml`, `upload` | ADC file naming guidelines |
 | a contact has no email, there is no creator or contact, or a `userId` is not an ORCID ID | `template` | the ADC web form requires a creator and a contact with an email; ORCIDs in any other form are dropped |
 | the `license` in the datasheet exports is not exactly `CC0-1.0` or `CC-BY-4.0`, or differs between files in a package | `template`, `eml` | the ADC accepts only CC0 1.0 and CC-BY 4.0 |

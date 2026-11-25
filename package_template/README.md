@@ -1,12 +1,12 @@
 # Package files
 
-Format and content of each file in a package directory. A package starts as a copy of `package_template/`; [Which files to edit](../README.md#which-files-to-edit) lists which files to fill in, keep, or delete. This README is not used by the script and can be deleted from a package copy.
+Format and content of each file in a package directory. The `.txt` files other than `abstract.txt`, `methods.txt`, and `ethics.txt` are tab-delimited: columns are separated by tabs, and the first line names the columns. Columns listed as required need a value on every line; other columns can be left blank, or left off the end of a line. A package starts as a copy of `package_template/`; [Which files to edit](../README.md#which-files-to-edit) lists which files to fill in, keep, or delete. This README is not used by the script and can be deleted from a package copy.
 
 ## package_info.txt
 
 Tab-delimited key/value pairs with no header.
 
-- `title` - include the topic, location, and dates; write out abbreviations. The ADC requires 7-40 words and recommends 20 or fewer; `eml` stops if the title is outside 7-40 words
+- `title` - the full title of the dataset, everything after the tab. Describe WHAT was measured, WHERE, and WHEN, and write out abbreviations. The ADC requires 7-40 words and recommends 20 or fewer; `eml` stops if the title is outside 7-40 words
 - `sensitivity` - one of `non-sensitive`, `de-identified`, `sensitive`
 
 ```
@@ -22,7 +22,7 @@ Plain text. The abstract summarizes what the data are and why they were collecte
 
 ## personnel.txt
 
-Creators and contacts for this package, in the EMLassemblyline personnel format. Each person needs one row per role. The PI row(s) in `shared/project_personnel.txt` are added automatically.
+Creators and contacts for this package, in the EMLassemblyline personnel format. Each person needs one row per role. The PI row(s) in `shared/project_personnel.txt` are added automatically. Required columns: `givenName`, `surName`, `role`.
 
 - `creator` - listed as an author in the data citation, in row order (at least one required)
 - `contact` - point of contact for questions about the data (at least one required)
@@ -41,7 +41,7 @@ Jane	A	Doe	University of Connecticut	jane.doe@uconn.edu	0000-0000-0000-0000	cont
 
 ## keywords.txt (optional)
 
-Keywords for this package only, in the same format as `shared/project_keywords.txt`. Add one row per keyword; they are combined with the shared keywords when `template` runs, so re-run `template` after editing this file. When adding files to a package already on the ADC, only keywords the package does not already have are added.
+Keywords for this package only, in the same format as `shared/project_keywords.txt`. Required column: `keyword`. Add one row per keyword; they are combined with the shared keywords when `template` runs, so re-run `template` after editing this file. When adding files to a package already on the ADC, only keywords the package does not already have are added.
 
 ```
 keyword	keywordThesaurus
@@ -58,7 +58,7 @@ Not part of `package_template/`. Create it only when `shared/project_ethics.txt`
 
 ## tables.txt (optional)
 
-A short description of each cleaned data file. The `file` column must match the data file name in `dashboard/` exactly; `template` stops if a row names a file that is not there. Files without a description use their file name as the description, which curators will ask to have replaced; `template` lists them in a warning.
+A short description of each cleaned data file. Required column: `file`. The `file` column must match the data file name in `dashboard/` exactly; `template` stops if a row names a file that is not there. Files without a description use their file name as the description, which curators will ask to have replaced; `template` lists them in a warning.
 
 ```
 file	description

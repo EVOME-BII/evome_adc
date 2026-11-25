@@ -111,6 +111,24 @@ MIN_DEFINITION_WORDS <- 4    # recommended
 
 EML_FORMATS <- c('https://eml.ecoinformatics.org/eml-2.2.0', 'eml://ecoinformatics.org/eml-2.1.1')
 
+# columns of tab-delimited input files; `required` columns need a value on every line,
+# other columns can be left off the header or left blank
+INPUT_COLUMNS <- list(
+    personnel=list(columns=c('givenName', 'middleInitial', 'surName', 'organizationName', 'electronicMailAddress',
+                             'userId', 'role', 'projectTitle', 'fundingAgency', 'fundingNumber'),
+                   required=c('givenName', 'surName', 'role')),
+    keywords=list(columns=c('keyword', 'keywordThesaurus'), required='keyword'),
+    tables=list(columns=c('file', 'description'), required='file'),
+    award=list(columns=c('funderName', 'funderIdentifier', 'awardNumber', 'title', 'awardUrl'),
+               required=c('funderName', 'awardNumber', 'title')),
+    units_map=list(columns=c('dashboard_unit', 'eml_unit'), required=c('dashboard_unit', 'eml_unit')),
+    sites=list(columns=c('site_key', 'site_label', 'site', 'latlong'), required=c('site', 'site_label', 'latlong'),
+               keep_other=TRUE),
+    catvars=list(columns=c('attributeName', 'code', 'definition'), required=c('attributeName', 'code'))
+)
+ORCID_PATTERN <- '[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]'
+EMAIL_PATTERN <- '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'
+
 print(format(Sys.time(), format="%B %d %Y %T"))
 
 read_info <- function(pkg_dir){
@@ -119,8 +137,12 @@ read_info <- function(pkg_dir){
     #----------------------------------------------------------------#
     f <- file.path(pkg_dir, 'package_info.txt')
     if (!file.exists(f)) return(list())
-    info <- fread(f, sep='\t', header=FALSE, col.names=c('key', 'value'))
-    info <- setNames(as.list(info$value), info$key)
+    # key and value are split at the first tab, so a value can't be cut off by a later tab
+    lines <- sub('\r$', '', readLines(f, warn=FALSE, encoding='UTF-8'))
+    lines <- lines[grepl('\t', lines, fixed=TRUE)]
+    keys <- trimws(sub('\t.*$', '', lines))
+    values <- trimws(sub('^[^\t]*\t', '', lines))
+    info <- setNames(as.list(values), keys)
     return(info)
 }
 
@@ -199,7 +221,7 @@ read_datasheets <- function(data_dir, pkg_dir){
     # table descriptions
     sheets$description <- sheets$registered_filename
     if (file.exists(file.path(pkg_dir, 'tables.txt'))){
-        tables <- fread(file.path(pkg_dir, 'tables.txt'), sep='\t', colClasses='character', encoding='UTF-8')
+        tables <- read_tab(file.path(pkg_dir, 'tables.txt'), INPUT_COLUMNS$tables)$data
         unknown <- tables$file[!tables$file %in% sheets$registered_filename]
         if (length(unknown) > 0){
             stop(paste('tables.txt lists files that are not in the dashboard exports:', paste(unknown, collapse=', ')))
@@ -218,7 +240,7 @@ read_sites <- function(shared_dir){
     #----------------------------------------------------------------#
     # READ EVOME SITES TABLE AND SPLIT latlong INTO latitude/longitude
     #----------------------------------------------------------------#
-    sites <- fread(file.path(shared_dir, 'sites.txt'), sep='\t', colClasses='character', encoding='UTF-8')
+    sites <- read_tab(file.path(shared_dir, 'sites.txt'), INPUT_COLUMNS$sites)$data
     # latlong is "latitude, longitude"
     latlong <- strsplit(sites$latlong, ',', fixed=TRUE)
     bad <- sapply(latlong, length) != 2
@@ -240,7 +262,7 @@ get_unit_map <- function(shared_dir){
     # - rows in units_map.txt override default rows with the same dashboard_unit
     unit_map <- UNIT_MAP
     if (file.exists(file.path(shared_dir, 'units_map.txt'))){
-        extra <- fread(file.path(shared_dir, 'units_map.txt'), sep='\t', colClasses='character', encoding='UTF-8')
+        extra <- read_tab(file.path(shared_dir, 'units_map.txt'), INPUT_COLUMNS$units_map)$data
         unit_map <- rbind(extra[, c('dashboard_unit', 'eml_unit')], unit_map)
     }
     unit_map$dashboard_unit <- enc2utf8(unit_map$dashboard_unit)
@@ -421,7 +443,7 @@ fill_catvars <- function(template_dir, sites){
     booleans <- c('TRUE'='true', 'FALSE'='false', 'yes'='yes', 'no'='no', '1'='true', '0'='false')
     blank <- c()
     for (f in list.files(template_dir, pattern='^catvars_.*\\.txt$', full.names=TRUE)){
-        catvars <- fread(f, sep='\t', colClasses='character')
+        catvars <- read_tab(f, INPUT_COLUMNS$catvars)$data
         catvars$definition[is.na(catvars$definition)] <- ''
         todo <- catvars$definition == ''
 
@@ -454,7 +476,7 @@ write_personnel <- function(pkg_dir, shared_dir, template_dir){
     #----------------------------------------------------------------#
     files <- c(file.path(shared_dir, 'project_personnel.txt'), file.path(pkg_dir, 'personnel.txt'))
     files <- files[file.exists(files)]
-    personnel <- rbindlist(lapply(files, fread, sep='\t', colClasses='character'), fill=TRUE)
+    personnel <- rbindlist(lapply(files, function(f) read_tab(f, INPUT_COLUMNS$personnel)$data), fill=TRUE)
     personnel <- unique(as.data.frame(personnel))
     personnel[is.na(personnel)] <- ''
     # EMLassemblyline only writes ORCIDs given as the bare 19-character ID;
@@ -606,21 +628,201 @@ check_placeholders <- function(pkg_dir, shared_dir){
     }
 }
 
+read_tab <- function(f, spec){
+    #----------------------------------------------------------------#
+    # READ A TAB-DELIMITED INPUT FILE AND CHECK ITS REQUIRED COLUMNS
+    #
+    # Notes
+    # -----
+    # - spec is an entry of INPUT_COLUMNS
+    # - columns are split on tabs only; values are trimmed and surrounding double quotes removed
+    # - lines with fewer columns than the header are padded with blanks, so optional columns at the
+    #   end of a line (eg fundingAgency, fundingNumber) can be left off
+    # - empty columns at the end of the header and of lines (left by spreadsheets) are dropped
+    # - optional columns missing from the header are added as blanks; other columns are dropped
+    #   unless spec$keep_other
+    # - returns list(data=data.frame or NULL, problems=file-level problems,
+    #   issues=data.frame of row (in data) and issue for problems on single lines)
+    #----------------------------------------------------------------#
+    name <- file.path(basename(dirname(f)), basename(f))
+    lines <- sub('\r$', '', readLines(f, warn=FALSE, encoding='UTF-8'))
+    line_no <- which(trimws(lines) != '')
+    if (length(line_no) == 0){
+        return(list(data=NULL, problems=paste(name, 'is empty')))
+    }
+    # the extra '\t.' keeps empty values at the end of a line, which strsplit would drop
+    fields <- lapply(strsplit(paste0(lines[line_no], '\t.'), '\t', fixed=TRUE), function(x){
+        x <- trimws(head(x, -1))
+        return(sub('^"(.*)"$', '\\1', x))
+    })
+    header <- fields[[1]]
+    while (length(header) > 0 && header[length(header)] == '') header <- head(header, -1)
+    missing <- setdiff(spec$required, header)
+    if (length(missing) > 0){
+        return(list(data=NULL, problems=paste0(name, ' has no column named ', paste0('`', missing, '`', collapse=', '),
+                                               ' in its first line')))
+    }
+
+    issues <- data.frame(row=integer(0), issue=character(0))
+    rows <- fields[-1]
+    data <- matrix('', nrow=length(rows), ncol=length(header), dimnames=list(NULL, header))
+    for (i in seq_along(rows)){
+        r <- rows[[i]]
+        if (length(r) > length(header)){
+            if (any(r[(length(header) + 1):length(r)] != '')){
+                issues <- rbind(issues, data.frame(row=i, issue='more columns than the first line'))
+            }
+            r <- head(r, length(header))
+        }
+        data[i, seq_along(r)] <- r
+    }
+    data <- as.data.frame(data, stringsAsFactors=FALSE, check.names=FALSE)
+    for (col in setdiff(spec$columns, header)) data[[col]] <- rep('', nrow(data))
+    if (!isTRUE(spec$keep_other)) data <- data[, spec$columns, drop=FALSE]
+
+    # blank required values
+    for (col in spec$required){
+        for (i in which(data[[col]] == '')){
+            issues <- rbind(issues, data.frame(row=i, issue=paste0('`', col, '` is blank')))
+        }
+    }
+    attr(data, 'line_no') <- line_no[-1]
+    return(list(data=data, problems=c(), issues=issues))
+}
+
+check_personnel <- function(personnel){
+    #----------------------------------------------------------------#
+    # CHECK EMAIL ADDRESSES AND ORCIDS ON EACH LINE OF A PERSONNEL FILE
+    #
+    # Notes
+    # -----
+    # - userId is the ORCID ID, eg 0000-0002-1017-9599, or https://orcid.org/ followed by the ID
+    # - returns a data.frame of row and issue
+    #----------------------------------------------------------------#
+    issues <- data.frame(row=integer(0), issue=character(0))
+    for (i in seq_len(nrow(personnel))){
+        email <- personnel$electronicMailAddress[i]
+        if (email != '' && !grepl(EMAIL_PATTERN, email)){
+            issues <- rbind(issues, data.frame(row=i, issue=paste0('`electronicMailAddress` "', email, '" is not an email address')))
+        }
+        id <- personnel$userId[i]
+        if (id != '' && !grepl(paste0('^(https://orcid\\.org/)?', ORCID_PATTERN, '$'), id)){
+            issues <- rbind(issues, data.frame(row=i, issue=paste0('`userId` "', id, '" is not an ORCID ID')))
+        }
+        if (tolower(personnel$role[i]) == 'contact' && email == ''){
+            issues <- rbind(issues, data.frame(row=i, issue='a contact needs an `electronicMailAddress`'))
+        }
+    }
+    return(issues)
+}
+
+describe_lines <- function(data, issues, name){
+    #----------------------------------------------------------------#
+    # ONE MESSAGE PER LINE WITH ISSUES, SHOWING HOW THE LINE WAS READ
+    #
+    # Notes
+    # -----
+    # - values in the wrong columns are almost always spaces typed in place of a tab, which
+    #   can't be seen in most editors, so each line is shown column by column as it was read
+    # - a contact without an email, on a line that is otherwise fine, gets a plain message
+    #----------------------------------------------------------------#
+    messages <- c()
+    line_no <- attr(data, 'line_no')
+    for (i in sort(unique(issues$row))){
+        these <- issues$issue[issues$row == i]
+        where <- paste0(name, ' line ', line_no[i])
+        if (identical(these, 'a contact needs an `electronicMailAddress`')){
+            messages <- c(messages, paste0(where, ': ', these))
+            next
+        }
+        # show columns up to the last one with a value or the last required one
+        values <- unlist(data[i, ])
+        last <- max(c(which(values != ''), which(colnames(data) %in% attr(data, 'required'))), 1)
+        width <- max(nchar(colnames(data)[1:last]))
+        shown <- paste0(formatC(paste0(colnames(data)[1:last], ':'), width=-(width + 1)), ' ',
+                        ifelse(values[1:last] == '', '(blank)', values[1:last]))
+        messages <- c(messages, paste0(where, ': check the tabs on this line. The values do not line up with ',
+                                       'the columns (', paste(these, collapse='; '), '), which usually means spaces ',
+                                       'were typed in place of a tab. The line was read as:\n',
+                                       paste0('        ', shown, collapse='\n')))
+    }
+    return(messages)
+}
+
+check_input_files <- function(pkg_dir, shared_dir){
+    #----------------------------------------------------------------#
+    # CHECK EVERY TAB-DELIMITED INPUT FILE BEFORE ANY STEP USES THEM
+    #
+    # Notes
+    # -----
+    # - returns a character vector of problems, empty if there are none
+    #----------------------------------------------------------------#
+    files <- list(
+        list(file.path(shared_dir, 'project_personnel.txt'), 'personnel', TRUE),
+        list(file.path(shared_dir, 'project_keywords.txt'), 'keywords', TRUE),
+        list(file.path(shared_dir, 'award.txt'), 'award', TRUE),
+        list(file.path(shared_dir, 'sites.txt'), 'sites', TRUE),
+        list(file.path(shared_dir, 'units_map.txt'), 'units_map', FALSE),
+        list(file.path(pkg_dir, 'personnel.txt'), 'personnel', TRUE),
+        list(file.path(pkg_dir, 'keywords.txt'), 'keywords', FALSE),
+        list(file.path(pkg_dir, 'tables.txt'), 'tables', FALSE)
+    )
+    for (f in list.files(file.path(pkg_dir, 'templates'), pattern='^catvars_.*\\.txt$', full.names=TRUE)){
+        files <- c(files, list(list(f, 'catvars', FALSE)))
+    }
+    problems <- c()
+    for (x in files){
+        f <- x[[1]]
+        if (!file.exists(f)){
+            if (x[[3]]) problems <- c(problems, paste(file.path(basename(dirname(f)), basename(f)), 'is missing'))
+            next
+        }
+        result <- read_tab(f, INPUT_COLUMNS[[x[[2]]]])
+        problems <- c(problems, result$problems)
+        if (is.null(result$data)) next
+        issues <- result$issues
+        if (x[[2]] == 'personnel') issues <- rbind(issues, check_personnel(result$data))
+        attr(result$data, 'required') <- INPUT_COLUMNS[[x[[2]]]]$required
+        problems <- c(problems, describe_lines(result$data, issues, file.path(basename(dirname(f)), basename(f))))
+    }
+
+    # package_info.txt: a key and a value on each line, separated by a tab
+    f <- file.path(pkg_dir, 'package_info.txt')
+    if (file.exists(f)){
+        lines <- sub('\r$', '', readLines(f, warn=FALSE, encoding='UTF-8'))
+        for (i in which(trimws(lines) != '' & !grepl('\t', lines, fixed=TRUE))){
+            problems <- c(problems, paste0(basename(pkg_dir), '/package_info.txt line ', i,
+                                           ' needs a tab between the key and the value: ', substr(lines[i], 1, 60)))
+        }
+    }
+
+    return(problems)
+}
+
 make_templates <- function(){
     #----------------------------------------------------------------#
     # STEP 1: CREATE METADATA TEMPLATES FROM DASHBOARD EXPORTS
     #----------------------------------------------------------------#
     check_placeholders(pkg_dir, shared_dir)
+    problems <- check_input_files(pkg_dir, shared_dir)
+    if (length(problems) > 0) stop_for_problems(problems, c(), 'template')
     print_mode()
     dir.create(template_dir, showWarnings=FALSE)
     sheets <- read_datasheets(data_dir, pkg_dir)
     sites <- read_sites(shared_dir)
     unit_map <- get_unit_map(shared_dir)
 
+    # EMLassemblyline's core templates, made fresh each run (it never overwrites existing files);
+    # personnel, abstract, methods, and keywords are then replaced below
+    core_files <- c('abstract.txt', 'additional_info.txt', 'intellectual_rights.txt', 'keywords.txt',
+                    'methods.txt', 'personnel.txt')
+    unlink(file.path(template_dir, core_files))
+    template_core_metadata(path=template_dir, license=get_license(sheets))
+
     # shared PI/project rows first (first PI row sets the project), then package creators/contacts
     write_personnel(pkg_dir, shared_dir, template_dir)
 
-    # copy package-specific text so EMLassemblyline doesn't template blanks over them
+    # package-specific text in place of the blank templates
     # (not needed when adding files to an existing package, which keeps its abstract and methods)
     for (f in c('abstract.txt', 'methods.txt')){
         if (file.exists(file.path(pkg_dir, f))){
@@ -631,15 +833,13 @@ make_templates <- function(){
     }
 
     # shared + package keywords, plus each krewe (eg willow_krewe -> willow krewe)
-    keywords <- fread(file.path(shared_dir, 'project_keywords.txt'), sep='\t', colClasses='character')
+    keywords <- read_tab(file.path(shared_dir, 'project_keywords.txt'), INPUT_COLUMNS$keywords)$data
     if (file.exists(file.path(pkg_dir, 'keywords.txt'))){
-        keywords <- rbind(keywords, fread(file.path(pkg_dir, 'keywords.txt'), sep='\t', colClasses='character'))
+        keywords <- rbind(keywords, read_tab(file.path(pkg_dir, 'keywords.txt'), INPUT_COLUMNS$keywords)$data)
     }
     krewes <- unique(sheets$krewe[sheets$krewe != ''])
     if (length(krewes) > 0) keywords <- rbind(keywords, data.frame(keyword=gsub('_', ' ', krewes), keywordThesaurus=''))
     fwrite(unique(keywords), file.path(template_dir, 'keywords.txt'), sep='\t', quote=FALSE)
-
-    template_core_metadata(path=template_dir, license=get_license(sheets))
 
     # attributes from dashboard variable metadata
     for (i in seq_len(nrow(sheets))){
@@ -656,7 +856,22 @@ make_templates <- function(){
     fwrite(geo, file.path(template_dir, 'geographic_coverage.txt'), sep='\t', quote=FALSE)
 
     # categorical codes, with site and boolean definitions filled in
+    # EMLassemblyline never overwrites catvars_*.txt, so each is rebuilt from the current data here,
+    # keeping definitions already filled in for codes that are still in the data
+    catvars_files <- list.files(template_dir, pattern='^catvars_.*\\.txt$', full.names=TRUE)
+    old_defs <- lapply(catvars_files, function(f) read_tab(f, INPUT_COLUMNS$catvars)$data)
+    names(old_defs) <- basename(catvars_files)
+    unlink(catvars_files)
     template_categorical_variables(path=template_dir, data.path=data_dir)
+    for (f in list.files(template_dir, pattern='^catvars_.*\\.txt$', full.names=TRUE)){
+        old <- old_defs[[basename(f)]]
+        if (is.null(old)) next
+        catvars <- read_tab(f, INPUT_COLUMNS$catvars)$data
+        idx <- match(paste(catvars$attributeName, catvars$code, sep='\t'), paste(old$attributeName, old$code, sep='\t'))
+        keep <- !is.na(idx) & catvars$definition == ''
+        catvars$definition[keep] <- old$definition[idx[keep]]
+        fwrite(catvars, f, sep='\t', quote=FALSE, na='NA')
+    }
     blank <- fill_catvars(template_dir, sites)
 
     # problems that will stop `eml`, reported now so they can be fixed in the same pass
@@ -685,7 +900,7 @@ add_adc_fields <- function(eml, info, shared_dir, krewes, license){
     if (is.null(eml$dataset$project)){
         stop('no project in EML; add a PI row with projectTitle to project_personnel.txt')
     }
-    awards <- fread(file.path(shared_dir, 'award.txt'), sep='\t', colClasses='character')
+    awards <- read_tab(file.path(shared_dir, 'award.txt'), INPUT_COLUMNS$award)$data
     eml$dataset$project$award <- lapply(seq_len(nrow(awards)), function(i) as.list(awards[i, ]))
 
     # PI role as the ADC web form writes it (EMLassemblyline writes 'Principal Investigator')
@@ -897,6 +1112,8 @@ build_eml <- function(){
     # STEP 2: RENDER TEMPLATES TO EML, ADD ADC FIELDS, VALIDATE
     #----------------------------------------------------------------#
     check_placeholders(pkg_dir, shared_dir)
+    problems <- check_input_files(pkg_dir, shared_dir)
+    if (length(problems) > 0) stop_for_problems(problems, c(), 'eml')
     print_mode()
     dir.create(eml_dir, showWarnings=FALSE)
     info <- read_info(pkg_dir)

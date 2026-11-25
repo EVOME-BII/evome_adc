@@ -1,10 +1,10 @@
 # Shared files
 
-Format and content of each file in `shared/`. These files are used by every package; [When to edit shared files](../README.md#when-to-edit-shared-files) lists when each one changes.
+Format and content of each file in `shared/`. These files are used by every package; [When to edit shared files](../README.md#when-to-edit-shared-files) lists when each one changes. The `.txt` files other than the ethics files are tab-delimited: columns are separated by tabs, and the first line names the columns. Columns listed as required need a value on every line; other columns can be left blank, or left off the end of a line.
 
 ## project_personnel.txt
 
-The EVOME project PI, in the EMLassemblyline personnel format (see [personnel.txt](../package_template/README.md#personneltxt)). These rows are added to every package's personnel, ahead of the package's own rows, so the project title and funding are the same for every package. Creators and contacts go in each package's `personnel.txt`.
+The EVOME project PI, in the EMLassemblyline personnel format (see [personnel.txt](../package_template/README.md#personneltxt)). These rows are added to every package's personnel, ahead of the package's own rows, so the project title and funding are the same for every package. Creators and contacts go in each package's `personnel.txt`. Required columns: `givenName`, `surName`, `role`.
 
 ```
 givenName	middleInitial	surName	organizationName	electronicMailAddress	userId	role	projectTitle	fundingAgency	fundingNumber
@@ -13,7 +13,7 @@ Linda	A	Deegan	Woodwell Climate Research Center	ldeegan@woodwellclimate.org	0000
 
 ## project_keywords.txt
 
-Keywords added to every package. Keywords for a single package go in that package's `keywords.txt`. `keywordThesaurus` can be left blank.
+Keywords added to every package. Keywords for a single package go in that package's `keywords.txt`. Required column: `keyword`; `keywordThesaurus` can be left blank.
 
 ```
 keyword	keywordThesaurus
@@ -25,14 +25,14 @@ Alaska
 
 ## award.txt
 
-NSF award(s) for the project. This is what fills the ADC "Funding" field and what the EVOME portal's Award Number rule matches on.
+NSF award(s) for the project. This is what fills the ADC "Funding" field and what the EVOME portal's Award Number rule matches on. Required columns: `funderName`, `awardNumber`, `title`.
 
 ```
 funderName	funderIdentifier	awardNumber	title	awardUrl
 National Science Foundation	https://doi.org/10.13039/100000001	2320675	BII: Evolving Meta-Ecosystems in the Arctic	https://www.nsf.gov/awardsearch/showAward?AWD_ID=2320675
 ```
 
-## project_ethics.txt and ethics_<krewe>.txt
+## project_ethics.txt and `ethics_<krewe>.txt`
 
 Text for the ADC's required Ethical Research Practices field. `project_ethics.txt` covers permits and approvals that apply to all of EVOME (land access and stream monitoring). Each `ethics_<krewe>.txt` covers permits for one krewe and is added after `project_ethics.txt` for any package with data from that krewe (the `krewe` field in the datasheet export). A package's own `ethics.txt` replaces all of these.
 
@@ -53,7 +53,7 @@ Work was conducted under Alaska Department of Natural Resources Land Use Permit 
 
 ## sites.txt
 
-The EVOME sites table, in the same format as the dashboard's sites file. Every `site` code in the data must be in this table, and so must any `site_key` values. `latlong` is "latitude, longitude" in decimal degrees.
+The EVOME sites table, in the same format as the dashboard's sites file. Every `site` code in the data must be in this table, and so must any `site_key` values. `latlong` is "latitude, longitude" in decimal degrees. Required columns: `site`, `site_label`, `latlong`; other columns are kept but not used.
 
 ```
 site_key	site_label	site	region	latlong	river_name	site_priority
@@ -64,7 +64,7 @@ be52aa83	Imnaviat Creek (IMNA)	IMNA	CEBRO	"68.643784, -149.343292"	Imnaviat Cree
 
 ## units_map.txt
 
-Adds to or overrides the conversion from dashboard units to EML standard units (see [Units](../README.md#units)). Only needed when the `template` step stops with `no EML unit for: ...`.
+Adds to or overrides the conversion from dashboard units to EML standard units (see [Units](../README.md#units)). Only needed when the `template` step stops with `no EML unit for: ...`. Required columns: `dashboard_unit`, `eml_unit`.
 
 - `dashboard_unit` - the unit exactly as written in the `units` column of the dashboard's `_metadata_variables.csv` (the same text shown in the error)
 - `eml_unit` - the matching name from the EML unit dictionary
