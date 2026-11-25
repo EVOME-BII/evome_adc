@@ -41,7 +41,7 @@ Jane	A	Doe	University of Connecticut	jane.doe@uconn.edu	0000-0000-0000-0000	cont
 
 ## keywords.txt (optional)
 
-Keywords for this package only, in the same format as `shared/project_keywords.txt`. Required column: `keyword`. Add one row per keyword; they are combined with the shared keywords when `template` runs, so re-run `template` after editing this file. When adding files to a package already on the ADC, only keywords the package does not already have are added.
+Keywords for this package only, in the same format as `shared/project_keywords.txt`. Required column: `keyword`. Put each keyword on its own line. Keywords are usually 1-2 words; a 3-word keyword gets a warning, and more than 3 words stops `template`. Add one row per keyword; they are combined with the shared keywords when `template` runs, so re-run `template` after editing this file. When adding files to a package already on the ADC, only keywords the package does not already have are added.
 
 ```
 keyword	keywordThesaurus

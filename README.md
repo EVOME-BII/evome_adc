@@ -220,8 +220,8 @@ If any categorical codes still need a definition, or the title, abstract, or col
 ================================================================================
 TO DO before running `eml`:
 
-  - fill in the `definition` column for these codes, in willow_growth/:
-      templates/catvars_willow_growth_2025_p01.txt, `treatment`: CTRL, WARM
+  - fill in the `definition` column for these codes:
+      willow_growth/templates/catvars_willow_growth_2025_p01.txt, `treatment`: CTRL, WARM
     (site codes and true/false are filled in already)
 ================================================================================
 ```
@@ -371,6 +371,7 @@ The script stops with a message, before anything is uploaded, if:
 | `latlong` in `sites.txt` is not "latitude, longitude" for a site | `template`, `eml` | site points on the map |
 | `tables.txt` lists a file that is not in `dashboard/` | `template`, `eml`, `upload` | usually a typo in the file name, which would leave that file without its description |
 | a data file has no `site` column, or a record's `site` is blank, `NA`, or not in `sites.txt` | `template` | every record needs a site, and site codes are the package's locations |
+| a keyword in `keywords.txt` or `shared/project_keywords.txt` is more than 3 words | `template`, `eml` | usually several keywords typed on one line; a keyword of 3 words in `keywords.txt` gets a warning only |
 | a numeric column's unit has no EML unit | `template` | see [Units](#units) |
 | a categorical code has no definition | `eml` | see [1. template](#1-template) |
 | the title is not 7-40 words, the abstract is under 100 words, or `sensitivity` is missing (new packages only) | `eml` | ADC quality checks require a 7-40 word title and an abstract of at least 100 words |
@@ -382,11 +383,11 @@ Problems with the title, abstract, sensitivity, collection dates, and code defin
 ================================================================================
 `eml` STOPPED. TO DO, then run `eml` again:
 
-  - the title has 5 words; the ADC requires 7-40 (package_info.txt)
-  - collection_start is blank for soil_extracts_2025_p01.txt (fill it in the dashboard, or in its _metadata_datasheet.csv)
+  - the title has 5 words; the ADC requires 7-40 (soil_extracts/package_info.txt)
+  - collection_start is blank for soil_extracts_2025_p01.txt (fill it in the dashboard, or in soil_extracts/dashboard/soil_extracts_2025_p01_metadata_datasheet.csv)
 
-  - fill in the `definition` column for these codes, in soil_extracts/:
-      templates/catvars_soil_extracts_2025_p01.txt, `zone`: riparian, upland
+  - fill in the `definition` column for these codes:
+      soil_extracts/templates/catvars_soil_extracts_2025_p01.txt, `zone`: riparian, upland
     (site codes and true/false are filled in already)
 ================================================================================
 ```

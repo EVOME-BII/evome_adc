@@ -126,6 +126,7 @@ INPUT_COLUMNS <- list(
                keep_other=TRUE),
     catvars=list(columns=c('attributeName', 'code', 'definition'), required=c('attributeName', 'code'))
 )
+MAX_KEYWORD_WORDS <- c(warn=2, stop=3)    # keywords longer than warn get a warning; longer than stop stop the script
 ORCID_PATTERN <- '[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]'
 EMAIL_PATTERN <- '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'
 
@@ -458,7 +459,8 @@ fill_catvars <- function(template_dir, sites){
         still_blank <- is.na(catvars$definition) | catvars$definition == ''
         for (col in unique(catvars$attributeName[still_blank])){
             codes <- catvars$code[still_blank & catvars$attributeName == col]
-            blank <- c(blank, paste0('templates/', basename(f), ', `', col, '`: ', paste(codes, collapse=', ')))
+            blank <- c(blank, paste0(file.path(basename(dirname(dirname(f))), 'templates', basename(f)), ', `', col, '`: ',
+                                     paste(codes, collapse=', ')))
         }
     }
     return(blank)
@@ -527,77 +529,87 @@ metadata_problems <- function(info, pkg_dir, sheets){
     # - returns a character vector, empty if there are no problems
     #----------------------------------------------------------------#
     problems <- c()
+    info_file <- file.path(basename(pkg_dir), 'package_info.txt')
+    abstract_file <- file.path(basename(pkg_dir), 'abstract.txt')
     count_words <- function(x) sum(strsplit(trimws(paste(x, collapse=' ')), '\\s+')[[1]] != '')
 
     if (!is_update()){
         if (is.null(info$title) || trimws(info$title) == ''){
-            problems <- c(problems, 'package_info.txt has no title')
+            problems <- c(problems, paste(info_file, 'has no title'))
         } else {
             n_title <- count_words(info$title)
             if (n_title < TITLE_WORDS[1] | n_title > TITLE_WORDS[2]){
                 problems <- c(problems, paste0('the title has ', n_title, ' words; the ADC requires ', TITLE_WORDS[1], '-',
-                                               TITLE_WORDS[2], ' (package_info.txt)'))
+                                               TITLE_WORDS[2], ' (', info_file, ')'))
             } else if (n_title > 20){
                 print(paste('WARNING: the title has', n_title, 'words; the ADC recommends 20 or fewer'))
             }
         }
         if (is.null(info$sensitivity) || !info$sensitivity %in% c('non-sensitive', 'de-identified', 'sensitive')){
-            problems <- c(problems, 'package_info.txt needs sensitivity: non-sensitive, de-identified, or sensitive')
+            problems <- c(problems, paste(info_file, 'needs sensitivity: non-sensitive, de-identified, or sensitive'))
         }
         if (!file.exists(file.path(pkg_dir, 'abstract.txt'))){
-            problems <- c(problems, 'abstract.txt is missing')
+            problems <- c(problems, paste(abstract_file, 'is missing'))
         } else {
             n_abstract <- count_words(readLines(file.path(pkg_dir, 'abstract.txt'), warn=FALSE, encoding='UTF-8'))
             if (n_abstract < MIN_ABSTRACT_WORDS){
                 problems <- c(problems, paste0('the abstract has ', n_abstract, ' words; the ADC requires at least ',
-                                               MIN_ABSTRACT_WORDS, ' (abstract.txt)'))
+                                               MIN_ABSTRACT_WORDS, ' (', abstract_file, ')'))
             }
         }
     }
 
     # collection dates, per data file
     iso <- '^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}(:[0-9]{2})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$'
+    sheet_files <- file.path(basename(pkg_dir), 'dashboard',
+                             paste0(tools::file_path_sans_ext(sheets$registered_filename), '_metadata_datasheet.csv'))
     for (field in c('collection_start', 'collection_end')){
         x <- sheets[[field]]
         blank <- x == ''
         bad <- !blank & (!grepl(iso, x) | is.na(as.Date(substr(x, 1, 10), format='%Y-%m-%d')))
         for (i in which(blank)){
             problems <- c(problems, paste0(field, ' is blank for ', sheets$registered_filename[i],
-                                           ' (fill it in the dashboard, or in its _metadata_datasheet.csv)'))
+                                           ' (fill it in the dashboard, or in ', sheet_files[i], ')'))
         }
         for (i in which(bad)){
-            problems <- c(problems, paste0(field, ' for ', sheets$registered_filename[i], ' is "', x[i],
-                                           '"; dates must be YYYY-MM-DD (ISO 8601)'))
+            problems <- c(problems, paste0(field, ' is "', x[i], '" in ', sheet_files[i],
+                                           '; dates must be YYYY-MM-DD (ISO 8601)'))
         }
     }
     return(problems)
 }
 
-print_todo <- function(problems, blank, heading){
+print_todo <- function(problems, blank, heading, warnings=c()){
     #----------------------------------------------------------------#
     # PRINT A TO DO LIST OF METADATA PROBLEMS AND UNDEFINED CODES
     #
     # Notes
     # -----
     # - blank comes from fill_catvars; definitions go in the `definition` column of each catvars file
+    # - warnings are listed last and don't stop the script
     #----------------------------------------------------------------#
     rule <- strrep('=', 80)
     cat('\n', rule, '\n', heading, '\n\n', sep='')
     for (p in problems) cat('  - ', p, '\n', sep='')
     if (length(blank) > 0){
         if (length(problems) > 0) cat('\n')
-        cat('  - fill in the `definition` column for these codes, in ', basename(pkg_dir), '/:\n', sep='')
+        cat('  - fill in the `definition` column for these codes:\n')
         for (b in blank) cat('      ', b, '\n', sep='')
         cat('    (site codes and true/false are filled in already)\n')
+    }
+    if (length(warnings) > 0){
+        if (length(problems) > 0 | length(blank) > 0) cat('\n')
+        cat('  - check these (warnings only):\n')
+        for (w in warnings) cat('      ', w, '\n', sep='')
     }
     cat(rule, '\n\n', sep='')
 }
 
-stop_for_problems <- function(problems, blank, step){
+stop_for_problems <- function(problems, blank, step, warnings=c()){
     #----------------------------------------------------------------#
     # PRINT EVERY PROBLEM, THEN EXIT WITHOUT AN R ERROR TRACE
     #----------------------------------------------------------------#
-    print_todo(problems, blank, paste0('`', step, '` STOPPED. TO DO, then run `', step, '` again:'))
+    print_todo(problems, blank, paste0('`', step, '` STOPPED. TO DO, then run `', step, '` again:'), warnings)
     quit(save='no', status=1)
 }
 
@@ -716,6 +728,39 @@ check_personnel <- function(personnel){
     return(issues)
 }
 
+check_keywords <- function(keywords, name){
+    #----------------------------------------------------------------#
+    # FLAG KEYWORDS WITH TOO MANY WORDS
+    #
+    # Notes
+    # -----
+    # - each line is one keyword; several keywords typed on one line read as one long keyword
+    # - more than MAX_KEYWORD_WORDS['stop'] words stops the script; more than MAX_KEYWORD_WORDS['warn'] is a warning
+    # - returns list(stop=character vector, warn=character vector)
+    #----------------------------------------------------------------#
+    line_no <- attr(keywords, 'line_no')
+    n <- lengths(strsplit(trimws(keywords$keyword), '[[:space:]]+'))
+    stops <- which(n > MAX_KEYWORD_WORDS['stop'])
+    warns <- which(n > MAX_KEYWORD_WORDS['warn'] & n <= MAX_KEYWORD_WORDS['stop'])
+    return(list(
+        stop=paste0(name, ' line ', line_no[stops], ': "', keywords$keyword[stops], '" is ', n[stops], ' words; a keyword can be at most ',
+                    MAX_KEYWORD_WORDS['stop'], ' words. Put each keyword on its own line')[seq_along(stops)],
+        warn=paste0(name, ' line ', line_no[warns], ': "', keywords$keyword[warns], '" is ', n[warns], ' words; keywords are usually ',
+                    MAX_KEYWORD_WORDS['warn'], ' words or fewer')[seq_along(warns)]
+    ))
+}
+
+keyword_warnings <- function(pkg_dir){
+    #----------------------------------------------------------------#
+    # WARNINGS FOR LONG KEYWORDS IN THE PACKAGE'S keywords.txt
+    #----------------------------------------------------------------#
+    f <- file.path(pkg_dir, 'keywords.txt')
+    if (!file.exists(f)) return(c())
+    keywords <- read_tab(f, INPUT_COLUMNS$keywords)$data
+    if (is.null(keywords)) return(c())
+    return(check_keywords(keywords, file.path(basename(pkg_dir), 'keywords.txt'))$warn)
+}
+
 describe_lines <- function(data, issues, name){
     #----------------------------------------------------------------#
     # ONE MESSAGE PER LINE WITH ISSUES, SHOWING HOW THE LINE WAS READ
@@ -784,6 +829,9 @@ check_input_files <- function(pkg_dir, shared_dir){
         if (x[[2]] == 'personnel') issues <- rbind(issues, check_personnel(result$data))
         attr(result$data, 'required') <- INPUT_COLUMNS[[x[[2]]]]$required
         problems <- c(problems, describe_lines(result$data, issues, file.path(basename(dirname(f)), basename(f))))
+        if (x[[2]] == 'keywords'){
+            problems <- c(problems, check_keywords(result$data, file.path(basename(dirname(f)), basename(f)))$stop)
+        }
     }
 
     # package_info.txt: a key and a value on each line, separated by a tab
@@ -879,9 +927,11 @@ make_templates <- function(){
 
     print('templates written to:')
     print(template_dir)
+    warnings <- keyword_warnings(pkg_dir)
     if (length(problems) > 0 | length(blank) > 0){
-        print_todo(problems, blank, 'TO DO before running `eml`:')
+        print_todo(problems, blank, 'TO DO before running `eml`:', warnings)
     } else {
+        if (length(warnings) > 0) print_todo(c(), c(), 'CHECK before running `eml`:', warnings)
         print('all categorical codes defined; next run `eml`')
     }
 }
@@ -1125,7 +1175,9 @@ build_eml <- function(){
 
     # categorical codes that still need definitions
     blank <- fill_catvars(template_dir, read_sites(shared_dir))
-    if (length(problems) > 0 | length(blank) > 0) stop_for_problems(problems, blank, 'eml')
+    warnings <- keyword_warnings(pkg_dir)
+    if (length(problems) > 0 | length(blank) > 0) stop_for_problems(problems, blank, 'eml', warnings)
+    if (length(warnings) > 0) print_todo(c(), c(), 'CHECK (`eml` continues):', warnings)
 
     # temporal coverage from datasheet collection dates (dates only, timezone dropped)
     starts <- format(as.Date(substr(sheets$collection_start, 1, 10)), '%Y-%m-%d')
