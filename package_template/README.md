@@ -58,7 +58,7 @@ Not part of `package_template/`. Create it only when `shared/project_ethics.txt`
 
 ## tables.txt (optional)
 
-A short description of each cleaned data file. Files without a description use their file name as the description, which curators will ask to have replaced.
+A short description of each cleaned data file. The `file` column must match the data file name in `dashboard/` exactly; `template` stops if a row names a file that is not there. Files without a description use their file name as the description, which curators will ask to have replaced; `template` lists them in a warning.
 
 ```
 file	description

@@ -160,6 +160,7 @@ read_datasheets <- function(data_dir, pkg_dir){
     # - one row per data file; `registered_filename` is the cleaned data file
     # - adds `variables_file` and `description` columns
     # - description comes from tables.txt if present, otherwise the file name
+    # - stops if tables.txt lists a file that is not in the dashboard exports
     #----------------------------------------------------------------#
     files <- list.files(data_dir, pattern='_metadata_datasheet\\.csv$', full.names=TRUE)
     if (length(files) == 0){
@@ -198,12 +199,17 @@ read_datasheets <- function(data_dir, pkg_dir){
     # table descriptions
     sheets$description <- sheets$registered_filename
     if (file.exists(file.path(pkg_dir, 'tables.txt'))){
-        tables <- fread(file.path(pkg_dir, 'tables.txt'), sep='\t')
+        tables <- fread(file.path(pkg_dir, 'tables.txt'), sep='\t', colClasses='character', encoding='UTF-8')
+        unknown <- tables$file[!tables$file %in% sheets$registered_filename]
+        if (length(unknown) > 0){
+            stop(paste('tables.txt lists files that are not in the dashboard exports:', paste(unknown, collapse=', ')))
+        }
         has_desc <- sheets$registered_filename %in% tables$file
         sheets$description[has_desc] <- tables$description[match(sheets$registered_filename[has_desc], tables$file)]
     }
-    if (any(sheets$description == sheets$registered_filename)){
-        print('WARNING: no description in tables.txt for some files, using file name as description')
+    no_desc <- sheets$registered_filename[sheets$description == sheets$registered_filename]
+    if (length(no_desc) > 0){
+        print(paste('WARNING: no description in tables.txt, using file name as description for:', paste(no_desc, collapse=', ')))
     }
     return(sheets)
 }
@@ -410,7 +416,7 @@ fill_catvars <- function(template_dir, sites){
     # Notes
     # -----
     # - only fills blank definitions, so hand-written ones are kept
-    # - returns codes that still need a definition
+    # - returns one line per catvars file and column with codes that still need a definition
     #----------------------------------------------------------------#
     booleans <- c('TRUE'='true', 'FALSE'='false', 'yes'='yes', 'no'='no', '1'='true', '0'='false')
     blank <- c()
@@ -428,8 +434,9 @@ fill_catvars <- function(template_dir, sites){
 
         fwrite(catvars, f, sep='\t', quote=FALSE, na='NA')
         still_blank <- is.na(catvars$definition) | catvars$definition == ''
-        if (any(still_blank)){
-            blank <- c(blank, paste0(basename(f), ': ', catvars$attributeName[still_blank], ' = ', catvars$code[still_blank]))
+        for (col in unique(catvars$attributeName[still_blank])){
+            codes <- catvars$code[still_blank & catvars$attributeName == col]
+            blank <- c(blank, paste0('templates/', basename(f), ', `', col, '`: ', paste(codes, collapse=', ')))
         }
     }
     return(blank)
@@ -486,22 +493,90 @@ get_license <- function(sheets){
     return(unname(LICENSES[licenses]))
 }
 
-check_text_lengths <- function(info, pkg_dir){
+metadata_problems <- function(info, pkg_dir, sheets){
     #----------------------------------------------------------------#
-    # STOP IF THE TITLE OR ABSTRACT FAILS THE ADC QUALITY CHECKS
+    # LIST PROBLEMS WITH PACKAGE AND DATASHEET METADATA THAT STOP `eml`
+    #
+    # Notes
+    # -----
+    # - title and abstract lengths are ADC quality checks (title 7-40 words, abstract >= 100 words)
+    # - title, sensitivity, and abstract are only checked for a new package; an update keeps the existing ones
+    # - collection dates must be ISO 8601 (EVOME standard), eg 2025-07-12 or 2025-07-12T10:30:00-08:00
+    # - returns a character vector, empty if there are no problems
     #----------------------------------------------------------------#
+    problems <- c()
     count_words <- function(x) sum(strsplit(trimws(paste(x, collapse=' ')), '\\s+')[[1]] != '')
-    n_title <- count_words(info$title)
-    if (n_title < TITLE_WORDS[1] | n_title > TITLE_WORDS[2]){
-        stop(paste0('the ADC requires a title of ', TITLE_WORDS[1], '-', TITLE_WORDS[2], ' words; it has ', n_title))
+
+    if (!is_update()){
+        if (is.null(info$title) || trimws(info$title) == ''){
+            problems <- c(problems, 'package_info.txt has no title')
+        } else {
+            n_title <- count_words(info$title)
+            if (n_title < TITLE_WORDS[1] | n_title > TITLE_WORDS[2]){
+                problems <- c(problems, paste0('the title has ', n_title, ' words; the ADC requires ', TITLE_WORDS[1], '-',
+                                               TITLE_WORDS[2], ' (package_info.txt)'))
+            } else if (n_title > 20){
+                print(paste('WARNING: the title has', n_title, 'words; the ADC recommends 20 or fewer'))
+            }
+        }
+        if (is.null(info$sensitivity) || !info$sensitivity %in% c('non-sensitive', 'de-identified', 'sensitive')){
+            problems <- c(problems, 'package_info.txt needs sensitivity: non-sensitive, de-identified, or sensitive')
+        }
+        if (!file.exists(file.path(pkg_dir, 'abstract.txt'))){
+            problems <- c(problems, 'abstract.txt is missing')
+        } else {
+            n_abstract <- count_words(readLines(file.path(pkg_dir, 'abstract.txt'), warn=FALSE, encoding='UTF-8'))
+            if (n_abstract < MIN_ABSTRACT_WORDS){
+                problems <- c(problems, paste0('the abstract has ', n_abstract, ' words; the ADC requires at least ',
+                                               MIN_ABSTRACT_WORDS, ' (abstract.txt)'))
+            }
+        }
     }
-    if (n_title > 20){
-        print(paste('WARNING: the title has', n_title, 'words; the ADC recommends 20 or fewer'))
+
+    # collection dates, per data file
+    iso <- '^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}(:[0-9]{2})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$'
+    for (field in c('collection_start', 'collection_end')){
+        x <- sheets[[field]]
+        blank <- x == ''
+        bad <- !blank & (!grepl(iso, x) | is.na(as.Date(substr(x, 1, 10), format='%Y-%m-%d')))
+        for (i in which(blank)){
+            problems <- c(problems, paste0(field, ' is blank for ', sheets$registered_filename[i],
+                                           ' (fill it in the dashboard, or in its _metadata_datasheet.csv)'))
+        }
+        for (i in which(bad)){
+            problems <- c(problems, paste0(field, ' for ', sheets$registered_filename[i], ' is "', x[i],
+                                           '"; dates must be YYYY-MM-DD (ISO 8601)'))
+        }
     }
-    n_abstract <- count_words(readLines(file.path(pkg_dir, 'abstract.txt'), warn=FALSE, encoding='UTF-8'))
-    if (n_abstract < MIN_ABSTRACT_WORDS){
-        stop(paste0('the ADC requires an abstract of at least ', MIN_ABSTRACT_WORDS, ' words; it has ', n_abstract))
+    return(problems)
+}
+
+print_todo <- function(problems, blank, heading){
+    #----------------------------------------------------------------#
+    # PRINT A TO DO LIST OF METADATA PROBLEMS AND UNDEFINED CODES
+    #
+    # Notes
+    # -----
+    # - blank comes from fill_catvars; definitions go in the `definition` column of each catvars file
+    #----------------------------------------------------------------#
+    rule <- strrep('=', 80)
+    cat('\n', rule, '\n', heading, '\n\n', sep='')
+    for (p in problems) cat('  - ', p, '\n', sep='')
+    if (length(blank) > 0){
+        if (length(problems) > 0) cat('\n')
+        cat('  - fill in the `definition` column for these codes, in ', basename(pkg_dir), '/:\n', sep='')
+        for (b in blank) cat('      ', b, '\n', sep='')
+        cat('    (site codes and true/false are filled in already)\n')
     }
+    cat(rule, '\n\n', sep='')
+}
+
+stop_for_problems <- function(problems, blank, step){
+    #----------------------------------------------------------------#
+    # PRINT EVERY PROBLEM, THEN EXIT WITHOUT AN R ERROR TRACE
+    #----------------------------------------------------------------#
+    print_todo(problems, blank, paste0('`', step, '` STOPPED. TO DO, then run `', step, '` again:'))
+    quit(save='no', status=1)
 }
 
 check_placeholders <- function(pkg_dir, shared_dir){
@@ -584,11 +659,13 @@ make_templates <- function(){
     template_categorical_variables(path=template_dir, data.path=data_dir)
     blank <- fill_catvars(template_dir, sites)
 
+    # problems that will stop `eml`, reported now so they can be fixed in the same pass
+    problems <- metadata_problems(read_info(pkg_dir), pkg_dir, sheets)
+
     print('templates written to:')
     print(template_dir)
-    if (length(blank) > 0){
-        print('these codes need definitions in catvars_*.txt before running `eml`:')
-        print(blank)
+    if (length(problems) > 0 | length(blank) > 0){
+        print_todo(problems, blank, 'TO DO before running `eml`:')
     } else {
         print('all categorical codes defined; next run `eml`')
     }
@@ -638,8 +715,10 @@ add_adc_fields <- function(eml, info, shared_dir, krewes, license){
         print('ethics statement from: ethics.txt in the package directory (shared ethics files not used)')
     } else {
         krewes <- sort(unique(krewes))
-        no_file <- krewes[!file.exists(file.path(shared_dir, paste0('ethics_', krewes, '.txt')))]
-        ethics_files <- file.path(shared_dir, c('project_ethics.txt', paste0('ethics_', krewes, '.txt')))
+        krewe_files <- character(0)
+        if (length(krewes) > 0) krewe_files <- file.path(shared_dir, paste0('ethics_', krewes, '.txt'))
+        no_file <- krewes[!file.exists(krewe_files)]
+        ethics_files <- c(file.path(shared_dir, 'project_ethics.txt'), krewe_files)
         ethics_files <- ethics_files[file.exists(ethics_files)]
         print(paste('ethics statement from:', paste(file.path(basename(shared_dir), basename(ethics_files)), collapse=', ')))
         if (length(no_file) > 0){
@@ -821,40 +900,19 @@ build_eml <- function(){
     print_mode()
     dir.create(eml_dir, showWarnings=FALSE)
     info <- read_info(pkg_dir)
-    if (!is_update()){
-        if (is.null(info$title) | is.null(info$sensitivity)){
-            stop('package_info.txt needs title and sensitivity for a new package')
-        }
-        if (!file.exists(file.path(pkg_dir, 'abstract.txt'))){
-            stop('abstract.txt is needed for a new package')
-        }
-        check_text_lengths(info, pkg_dir)
-    }
     sheets <- read_datasheets(data_dir, pkg_dir)
     package_id <- paste0(basename(pkg_dir), '_metadata')
 
-    # stop if any categorical codes are still undefined
+    # title, abstract, sensitivity, and collection dates
+    problems <- metadata_problems(info, pkg_dir, sheets)
+
+    # categorical codes that still need definitions
     blank <- fill_catvars(template_dir, read_sites(shared_dir))
-    if (length(blank) > 0){
-        print(blank)
-        stop('define these codes in catvars_*.txt first')
-    }
+    if (length(problems) > 0 | length(blank) > 0) stop_for_problems(problems, blank, 'eml')
 
     # temporal coverage from datasheet collection dates (dates only, timezone dropped)
-    # EVOME standard: ISO 8601 (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS with a time zone)
-    iso_date <- function(x, field){
-        ok <- grepl('^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}(:[0-9]{2})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$', x)
-        d <- as.Date(substr(x, 1, 10), format='%Y-%m-%d')
-        if (any(!ok | is.na(d))){
-            stop(paste0(field, ' is not an ISO 8601 date in the datasheet metadata: ', paste(x[!ok | is.na(d)], collapse=', ')))
-        }
-        return(format(d, '%Y-%m-%d'))
-    }
-    if (any(sheets$collection_start == '') | any(sheets$collection_end == '')){
-        stop('collection_start/collection_end are blank in datasheet metadata; fill them in the dashboard')
-    }
-    starts <- iso_date(sheets$collection_start, 'collection_start')
-    ends <- iso_date(sheets$collection_end, 'collection_end')
+    starts <- format(as.Date(substr(sheets$collection_start, 1, 10)), '%Y-%m-%d')
+    ends <- format(as.Date(substr(sheets$collection_end, 1, 10)), '%Y-%m-%d')
 
     # title is only used for new packages; an update keeps the existing title
     title <- ifelse(is_update(), 'update', info$title)

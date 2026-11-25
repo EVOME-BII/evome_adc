@@ -1,1 +1,5 @@
 dashboard_unit	eml_unit
+days	nominalDay
+liters	liter
+milligrams per liter	milligramPerLiter
+micrograms per gram	microgramPerGram

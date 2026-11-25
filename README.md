@@ -211,14 +211,19 @@ This writes `willow_growth/templates/`:
 - `catvars_<base>.txt` for categorical columns, with `site`, `site_key`, and TRUE/FALSE codes already defined
 - `personnel.txt` and `keywords.txt`, combined from the shared `project_*` files and the package files, copies of `abstract.txt` and `methods.txt`, and `intellectual_rights.txt` from the datasheet license
 
-If any categorical codes still need a definition, they are listed at the end:
+If any categorical codes still need a definition, or the title, abstract, or collection dates need fixing, a TO DO list is printed at the end. `eml` stops until everything on it is fixed:
 
 ```
 [1] "templates written to:"
 [1] "/home/user/evome_adc/willow_growth/templates"
-[1] "these codes need definitions in catvars_*.txt before running `eml`:"
-[1] "catvars_willow_growth_2025_p01.txt: treatment = CTRL"
-[1] "catvars_willow_growth_2025_p01.txt: treatment = WARM"
+
+================================================================================
+TO DO before running `eml`:
+
+  - fill in the `definition` column for these codes, in willow_growth/:
+      templates/catvars_willow_growth_2025_p01.txt, `treatment`: CTRL, WARM
+    (site codes and true/false are filled in already)
+================================================================================
 ```
 
 Fill in the `definition` column for those rows:
@@ -240,7 +245,7 @@ Re-running `template` rebuilds the attributes, geographic coverage, keywords, pe
 Rscript adc_package.R eml willow_growth shared
 ```
 
-This writes `willow_growth/eml/willow_growth_metadata.xml` and validates it. It first stops if the title or abstract fails the ADC length requirements (see [Checks](#checks)). The temporal coverage runs from the earliest `collection_start` to the latest `collection_end` in the datasheet exports. On top of what EMLassemblyline writes, the EML gets the following, in the form the ADC web form writes them, so the package opens in the web form with these fields filled in:
+This writes `willow_growth/eml/willow_growth_metadata.xml` and validates it. It first checks the title, abstract, collection dates, and code definitions, and if any need fixing, prints all of them and stops (see [Checks](#checks)). The temporal coverage runs from the earliest `collection_start` to the latest `collection_end` in the datasheet exports. On top of what EMLassemblyline writes, the EML gets the following, in the form the ADC web form writes them, so the package opens in the web form with these fields filled in:
 
 - the NSF award(s) from `award.txt`, in the Funding field
 - the data sensitivity category from `package_info.txt`
@@ -363,11 +368,27 @@ The script stops with a message, before anything is uploaded, if:
 | `collection_start` or `collection_end` is blank or not an ISO 8601 date (`YYYY-MM-DD`, optionally with a time and time zone) | `eml` | dates for the package's temporal coverage |
 | a data file is not `.txt`, `.tsv`, or `.csv`, or a datasheet export's name does not match its `registered_filename` | `template`, `eml`, `upload` | exports must come from the dashboard as downloaded |
 | `latlong` in `sites.txt` is not "latitude, longitude" for a site | `template`, `eml` | site points on the map |
+| `tables.txt` lists a file that is not in `dashboard/` | `template`, `eml`, `upload` | usually a typo in the file name, which would leave that file without its description |
 | a data file has no `site` column, or a record's `site` is blank, `NA`, or not in `sites.txt` | `template` | every record needs a site, and site codes are the package's locations |
 | a numeric column's unit has no EML unit | `template` | see [Units](#units) |
 | a categorical code has no definition | `eml` | see [1. template](#1-template) |
-| the title is not 7-40 words, or the abstract is under 100 words (new packages only) | `eml` | ADC quality checks require both |
+| the title is not 7-40 words, the abstract is under 100 words, or `sensitivity` is missing (new packages only) | `eml` | ADC quality checks require a 7-40 word title and an abstract of at least 100 words |
 | the EML is not valid | `eml`, `upload` | |
+
+Problems with the title, abstract, sensitivity, collection dates, and code definitions are collected and printed together as a TO DO list, so they can all be fixed before running `eml` again. `template` prints the same list at the end:
+
+```
+================================================================================
+`eml` STOPPED. TO DO, then run `eml` again:
+
+  - the title has 5 words; the ADC requires 7-40 (package_info.txt)
+  - collection_start is blank for soil_extracts_2025_p01.txt (fill it in the dashboard, or in its _metadata_datasheet.csv)
+
+  - fill in the `definition` column for these codes, in soil_extracts/:
+      templates/catvars_soil_extracts_2025_p01.txt, `zone`: riparian, upland
+    (site codes and true/false are filled in already)
+================================================================================
+```
 
 `template` also prints a warning for column descriptions shorter than 4 words, which the ADC quality checks flag. Lengthen these in the dashboard and download the variable metadata again.
 
