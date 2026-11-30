@@ -198,6 +198,30 @@ Rscript adc_package.R upload willow_growth shared test
 
 with a final `upload ... prod` once the test upload looks right. Each step is described below.
 
+### Running from R or RStudio
+
+The same steps can be run from the R console or RStudio. Sourcing `adc_package.R` only loads its functions; each step is then run with `adc()`:
+
+```r
+source('~/Downloads/evome_adc/adc_package.R')
+
+adc('template', 'willow_growth')
+adc('eml', 'willow_growth')
+adc('upload', 'willow_growth')               # test server
+adc('upload', 'willow_growth', node='prod')  # production
+adc('fetch', 'willow_growth', doi='10.18739/A2XXXXXXX')
+```
+
+`adc(step, pkg_dir, shared_dir='shared', node='test', doi=NULL)` takes the same values as the command line. `pkg_dir` and `shared_dir` are relative to the directory `adc_package.R` is in, so `adc()` works from any working directory; full paths also work. `shared_dir` is `shared` unless given. When a step stops with a TO DO list, the `adc()` call ends with `` `eml` stopped; fix the TO DO list above `` and R keeps running.
+
+For `upload`, set the token in R in place of `export DATAONE_TOKEN=...` (see [3. upload](#3-upload)):
+
+```r
+Sys.setenv(DATAONE_TOKEN = 'token from test.arcticdata.io')
+```
+
+Like `export`, this only lasts for the current R session.
+
 ### 1. template
 
 ```bash
@@ -276,7 +300,7 @@ A valid file prints `TRUE` from the validator, then:
 
 To get a token, log in at the site for that server (check the address bar for `test.` when getting a test token), then go to My profile > Settings > Authentication Token. The page shows the token inside an R command, eg `options(dataone_test_token = "eyJ...")`; copy only the text inside the quotes, which starts with `eyJ`. Tokens expire about 18 hours after they are issued, so get a new one each session. Keep tokens out of scripts and repositories.
 
-`DATAONE_TOKEN` only lasts for the terminal window it was set in. To check which server a token is from:
+`DATAONE_TOKEN` only lasts for the terminal window it was set in (or, set with `Sys.setenv()`, the R session). To check which server a token is from:
 
 ```bash
 echo "== test server:"; curl -s -H "Authorization: Bearer $DATAONE_TOKEN" https://cn-stage.test.dataone.org/cn/v2/diag/subject | head -c 400; echo
@@ -333,10 +357,10 @@ Everything else in the existing EML (title, abstract, methods, people, funding, 
    export DATAONE_TOKEN="token from arcticdata.io"
    ```
 
-3. Run `fetch` with the package's DOI, copied from its landing page. This downloads the package's current EML to `willow_growth_2026/existing/`. Use the DOI of the newest version; `fetch` stops if a newer version exists.
+3. Run `fetch` with the package's DOI, copied from its landing page, eg `10.18739/A2XXXXXXX` (`doi:10.18739/...` and `https://doi.org/10.18739/...` also work). This downloads the package's current EML to `willow_growth_2026/existing/`. Use the DOI of the newest version; `fetch` stops if a newer version exists.
 
    ```bash
-   Rscript adc_package.R fetch willow_growth_2026 shared doi:10.18739/A2XXXXXXX
+   Rscript adc_package.R fetch willow_growth_2026 shared 10.18739/A2XXXXXXX
    ```
 
 4. Run `template`, `eml`, and `upload` as for a new package, except that `upload` goes straight to `prod`. The package only exists on the production server, so there is no test upload.
@@ -361,6 +385,7 @@ The script stops with a message, before anything is uploaded, if:
 
 | check | step | why |
 |---|---|---|
+| a package, shared, or dashboard file is not UTF-8 | `template`, `eml`, `upload` | accented and other non-English characters can only be read as UTF-8; the file and lines are listed, with how to save it |
 | placeholder text (`<...>`) is left in a package or shared file | `template`, `eml` | placeholders would end up in the published record |
 | a tab-delimited input file is missing a required column, a line is missing a required value, a line has more columns than the header, an `electronicMailAddress` is not an email address, or a `userId` is not an ORCID ID | `template`, `eml` | usually spaces typed in place of a tab, which puts values in the wrong columns; each line is listed and shown column by column as it was read |
 | a data file name has characters other than letters, numbers, hyphens, and underscores | `template`, `eml`, `upload` | ADC file naming guidelines |

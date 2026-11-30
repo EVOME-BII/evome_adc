@@ -3,8 +3,12 @@
 #
 # Usage
 # -----
-# Rscript adc_package.R step pkg_dir shared_dir [node]
-# Rscript adc_package.R fetch pkg_dir shared_dir package_doi
+# from the command line:
+#     Rscript adc_package.R step pkg_dir shared_dir [node]
+#     Rscript adc_package.R fetch pkg_dir shared_dir package_doi
+# from R or RStudio (source() only loads the functions; nothing runs until adc() is called):
+#     source('adc_package.R')
+#     adc(step, pkg_dir, shared_dir='shared', node='test', doi=NULL)
 #
 # Notes
 # -----
@@ -49,7 +53,11 @@
 #    - sites.txt - EVOME sites table (site_key, site_label, site, region, latlong, ...)
 #    - units_map.txt (optional) - tab delimited `dashboard_unit` and `eml_unit` to add to the default unit map
 # node - `test` (default) or `prod`; only used by `upload` (adding files to a package on the ADC requires `prod`)
-# package_doi - only used by `fetch`; DOI of the newest version of the package on the ADC
+# package_doi (doi in adc()) - only used by `fetch`; DOI of the newest version of the package on the ADC,
+#     eg 10.18739/A2XXXXXXX
+# - from the command line, pkg_dir and shared_dir are relative to the working directory;
+#   in adc(), they are relative to the directory this script is in (eg evome_adc/)
+# - a stop with a TO DO list ends the command with exit status 1; in R it ends the adc() call and leaves R running
 #--------------------------------------------------------------------------------------------------------#
 
 library(EMLassemblyline)
@@ -58,18 +66,26 @@ library(data.table)
 
 options(datatable.fread.datatable=FALSE)
 
-args = commandArgs(trailingOnly=TRUE)
-step <- args[1]
-pkg_dir <- normalizePath(args[2])
-shared_dir <- normalizePath(args[3])
-node <- ifelse(length(args) >= 4, args[4], 'test')
-
-template_dir <- file.path(pkg_dir, 'templates')
-existing_dir <- file.path(pkg_dir, 'existing')
-existing_eml <- file.path(existing_dir, 'existing_metadata.xml')
-existing_ids <- file.path(existing_dir, 'existing_package.txt')
-data_dir <- file.path(pkg_dir, 'dashboard')
-eml_dir <- file.path(pkg_dir, 'eml')
+find_script_dir <- function(){
+    #----------------------------------------------------------------#
+    # DIRECTORY THIS SCRIPT IS IN
+    #
+    # Notes
+    # -----
+    # - source() keeps the file it is reading as `ofile` in its frame (checked first, so this also
+    #   works when another script that was run with Rscript sources this one)
+    # - Rscript passes the script it runs as --file=
+    # - falls back to the working directory
+    #----------------------------------------------------------------#
+    for (i in rev(seq_len(sys.nframe()))){
+        f <- sys.frame(i)$ofile
+        if (!is.null(f)) return(dirname(normalizePath(f)))
+    }
+    file_arg <- sub('^--file=', '', grep('^--file=', commandArgs(trailingOnly=FALSE), value=TRUE))
+    if (length(file_arg) == 1) return(dirname(normalizePath(file_arg)))
+    return(getwd())
+}
+SCRIPT_DIR <- find_script_dir()
 
 # dashboard unit strings -> EML standard unit names (eml-unitDictionary)
 # (non-ASCII written as \u escapes so the script reads the same in any locale)
@@ -140,6 +156,7 @@ read_info <- function(pkg_dir){
     if (!file.exists(f)) return(list())
     # key and value are split at the first tab, so a value can't be cut off by a later tab
     lines <- sub('\r$', '', readLines(f, warn=FALSE, encoding='UTF-8'))
+    lines[1] <- sub('^\ufeff', '', lines[1])
     lines <- lines[grepl('\t', lines, fixed=TRUE)]
     keys <- trimws(sub('\t.*$', '', lines))
     values <- trimws(sub('^[^\t]*\t', '', lines))
@@ -607,10 +624,81 @@ print_todo <- function(problems, blank, heading, warnings=c()){
 
 stop_for_problems <- function(problems, blank, step, warnings=c()){
     #----------------------------------------------------------------#
-    # PRINT EVERY PROBLEM, THEN EXIT WITHOUT AN R ERROR TRACE
+    # PRINT EVERY PROBLEM, THEN STOP THE STEP
+    #
+    # Notes
+    # -----
+    # - signals an `adc_stop` error: the command line exits with status 1 (see the end of this script);
+    #   in R, the adc() call ends with a one-line message and R keeps running
     #----------------------------------------------------------------#
     print_todo(problems, blank, paste0('`', step, '` STOPPED. TO DO, then run `', step, '` again:'), warnings)
-    quit(save='no', status=1)
+    stop(structure(class=c('adc_stop', 'error', 'condition'),
+                   list(message=paste0('`', step, '` stopped; fix the TO DO list above'), call=NULL)))
+}
+
+check_encoding <- function(pkg_dir, shared_dir){
+    #----------------------------------------------------------------#
+    # LIST INPUT FILES THAT ARE NOT UTF-8
+    #
+    # Notes
+    # -----
+    # - plain English text is the same in UTF-8 and other encodings, so only files with accented or
+    #   other non-English characters can fail; Excel's "Tab Delimited Text" doesn't save those as UTF-8
+    # - UTF-16 files (Excel's "UTF-16 Unicode Text") start with a byte order mark and are named as such
+    # - dashboard exports are checked too, in case they were opened and saved in another program
+    # - returns a character vector of problems, empty if there are none
+    #----------------------------------------------------------------#
+    files <- c(list.files(pkg_dir, pattern='\\.txt$', full.names=TRUE),
+               list.files(file.path(pkg_dir, 'templates'), pattern='^catvars_.*\\.txt$', full.names=TRUE),
+               list.files(file.path(pkg_dir, 'dashboard'), pattern='\\.(txt|tsv|csv)$', full.names=TRUE),
+               list.files(shared_dir, pattern='\\.txt$', full.names=TRUE))
+    problems <- c()
+    for (f in files){
+        name <- f
+        for (d in c(dirname(pkg_dir), dirname(shared_dir))){
+            if (startsWith(f, paste0(d, '/'))){
+                name <- substring(f, nchar(d) + 2)
+                break
+            }
+        }
+        how <- ifelse(dirname(f) == file.path(pkg_dir, 'dashboard'),
+                      'download it again from the dashboard, and avoid opening and saving it in Excel',
+                      paste('save it as UTF-8: in a text editor, choose UTF-8 when saving; Excel\'s "Tab Delimited Text"',
+                            'does not save accented characters as UTF-8, so for those use a text editor or Google Sheets',
+                            '(File > Download > Tab-separated values)'))
+        bom <- readBin(f, 'raw', n=2)
+        if (length(bom) == 2 && (identical(bom, as.raw(c(0xff, 0xfe))) | identical(bom, as.raw(c(0xfe, 0xff))))){
+            problems <- c(problems, paste0(name, ' is saved as UTF-16 (eg Excel\'s "UTF-16 Unicode Text"); ', how))
+            next
+        }
+        lines <- suppressWarnings(readLines(f, warn=FALSE))
+        bad <- which(!validUTF8(lines))
+        if (length(bad) > 0){
+            shown <- iconv(lines[bad[1]], 'UTF-8', 'UTF-8', sub='?')
+            problems <- c(problems, paste0(name, ' is not UTF-8 (line', ifelse(length(bad) > 1, 's ', ' '),
+                                           paste(head(bad, 10), collapse=', '), ifelse(length(bad) > 10, ', ...', ''),
+                                           '; ? marks the characters that can\'t be read: ', substr(shown, 1, 60), '); ', how))
+        }
+    }
+    return(problems)
+}
+
+normalize_doi <- function(doi){
+    #----------------------------------------------------------------#
+    # PACKAGE DOI AS THE ADC IDENTIFIER: doi:10.xxxx/...
+    #
+    # Notes
+    # -----
+    # - accepts exactly 10.18739/A2..., doi:10.18739/A2..., or https://doi.org/10.18739/A2...
+    #----------------------------------------------------------------#
+    bare <- '^10\\.[0-9]{4,9}/[^[:space:]]+$'
+    doi <- trimws(doi)
+    if (grepl(bare, doi)) return(paste0('doi:', doi))
+    for (prefix in c('doi:', 'https://doi.org/')){
+        rest <- substring(doi, nchar(prefix) + 1)
+        if (startsWith(doi, prefix) && grepl(bare, rest)) return(paste0('doi:', rest))
+    }
+    stop(paste0('the package DOI should look like 10.18739/A2XXXXXXX (as on the package\'s landing page); found: ', doi))
 }
 
 check_placeholders <- function(pkg_dir, shared_dir){
@@ -658,6 +746,7 @@ read_tab <- function(f, spec){
     #----------------------------------------------------------------#
     name <- file.path(basename(dirname(f)), basename(f))
     lines <- sub('\r$', '', readLines(f, warn=FALSE, encoding='UTF-8'))
+    lines[1] <- sub('^\ufeff', '', lines[1])    # UTF-8 byte order mark, if a program added one
     line_no <- which(trimws(lines) != '')
     if (length(line_no) == 0){
         return(list(data=NULL, problems=paste(name, 'is empty')))
@@ -851,6 +940,8 @@ make_templates <- function(){
     #----------------------------------------------------------------#
     # STEP 1: CREATE METADATA TEMPLATES FROM DASHBOARD EXPORTS
     #----------------------------------------------------------------#
+    problems <- check_encoding(pkg_dir, shared_dir)
+    if (length(problems) > 0) stop_for_problems(problems, c(), 'template')
     check_placeholders(pkg_dir, shared_dir)
     problems <- check_input_files(pkg_dir, shared_dir)
     if (length(problems) > 0) stop_for_problems(problems, c(), 'template')
@@ -1037,13 +1128,16 @@ fetch_package <- function(package_doi){
     #
     # Notes
     # -----
-    # - package_doi is the DOI shown on the package's landing page
+    # - package_doi is the DOI shown on the package's landing page, eg 10.18739/A2XXXXXXX
+    #   (doi:10.18739/... and https://doi.org/10.18739/... also work)
     # - stops if a newer version of the package exists
     # - writes existing_metadata.xml and existing_package.txt (package DOI and EML identifier)
     #-----------------------------------------------------------------------------#
     if (is.na(package_doi)){
-        stop('give the package DOI: Rscript adc_package.R fetch pkg_dir shared_dir doi:10.18739/...')
+        stop(paste('give the package DOI, eg Rscript adc_package.R fetch pkg_dir shared_dir 10.18739/A2XXXXXXX',
+                   'or adc(\'fetch\', pkg_dir, doi=\'10.18739/A2XXXXXXX\')'))
     }
+    package_doi <- normalize_doi(package_doi)
     d1c <- get_d1_client('prod')
     pkg <- getDataPackage(d1c, identifier=package_doi, lazyLoad=TRUE, quiet=TRUE)
     if (is.null(pkg)){
@@ -1161,6 +1255,8 @@ build_eml <- function(){
     #----------------------------------------------------------------#
     # STEP 2: RENDER TEMPLATES TO EML, ADD ADC FIELDS, VALIDATE
     #----------------------------------------------------------------#
+    problems <- check_encoding(pkg_dir, shared_dir)
+    if (length(problems) > 0) stop_for_problems(problems, c(), 'eml')
     check_placeholders(pkg_dir, shared_dir)
     problems <- check_input_files(pkg_dir, shared_dir)
     if (length(problems) > 0) stop_for_problems(problems, c(), 'eml')
@@ -1257,6 +1353,8 @@ upload_package <- function(){
     if (Sys.getenv('DATAONE_TOKEN') == ''){
         stop('set DATAONE_TOKEN in your environment before uploading')
     }
+    problems <- check_encoding(pkg_dir, shared_dir)
+    if (length(problems) > 0) stop_for_problems(problems, c(), 'upload')
     print_mode()
     if (is_update() & node != 'prod'){
         stop('adding files to a package on the ADC needs `prod`; the package only exists on the production server')
@@ -1305,14 +1403,86 @@ upload_package <- function(){
     print(resource_map)
 }
 
-if (step == 'fetch'){
-    fetch_package(ifelse(length(args) >= 4, args[4], NA))
-} else if (step == 'template'){
-    make_templates()
-} else if (step == 'eml'){
-    build_eml()
-} else if (step == 'upload'){
-    upload_package()
-} else {
-    stop("step must be one of: fetch, template, eml, upload")
+set_paths <- function(pkg, shared, base){
+    #----------------------------------------------------------------#
+    # SET THE PACKAGE AND SHARED PATHS USED BY THE STEPS
+    #
+    # Notes
+    # -----
+    # - relative paths are taken from `base`; absolute paths (and ~) are used as given
+    # - the paths are set in the environment the functions were defined in, where the steps look them up
+    #----------------------------------------------------------------#
+    resolve <- function(x){
+        if (!grepl('^(/|~|[A-Za-z]:)', x)) x <- file.path(base, x)
+        return(normalizePath(x, mustWork=FALSE))
+    }
+    pkg_dir <- resolve(pkg)
+    shared_dir <- resolve(shared)
+    for (d in c(pkg_dir, shared_dir)){
+        if (!dir.exists(d)) stop(paste('directory not found:', d))
+    }
+    paths <- list(pkg_dir=pkg_dir,
+                  shared_dir=shared_dir,
+                  template_dir=file.path(pkg_dir, 'templates'),
+                  existing_dir=file.path(pkg_dir, 'existing'),
+                  existing_eml=file.path(pkg_dir, 'existing', 'existing_metadata.xml'),
+                  existing_ids=file.path(pkg_dir, 'existing', 'existing_package.txt'),
+                  data_dir=file.path(pkg_dir, 'dashboard'),
+                  eml_dir=file.path(pkg_dir, 'eml'))
+    list2env(paths, envir=environment(set_paths))
+}
+
+adc <- function(step, pkg_dir, shared_dir='shared', node='test', doi=NULL, base=SCRIPT_DIR){
+    #----------------------------------------------------------------#
+    # RUN ONE STEP: fetch, template, eml, OR upload
+    #
+    # Usage
+    # -----
+    # source('adc_package.R')
+    # adc('template', 'willow_growth')
+    # adc('eml', 'willow_growth')
+    # adc('upload', 'willow_growth')               # test server
+    # adc('upload', 'willow_growth', node='prod')  # production
+    # adc('fetch', 'willow_growth', doi='10.18739/A2XXXXXXX')
+    #
+    # Notes
+    # -----
+    # - pkg_dir and shared_dir are relative to `base` (the directory this script is in) unless absolute
+    # - `upload` reads the token from DATAONE_TOKEN, eg Sys.setenv(DATAONE_TOKEN='...')
+    #----------------------------------------------------------------#
+    steps <- c('fetch', 'template', 'eml', 'upload')
+    if (length(step) != 1 || !step %in% steps){
+        stop(paste('step must be one of:', paste(steps, collapse=', ')))
+    }
+    if (!node %in% c('test', 'prod')){
+        stop('node must be `test` or `prod`')
+    }
+    set_paths(pkg_dir, shared_dir, base)
+    assign('node', node, envir=environment(adc))
+    if (step == 'fetch'){
+        fetch_package(ifelse(is.null(doi), NA, doi))
+    } else if (step == 'template'){
+        make_templates()
+    } else if (step == 'eml'){
+        build_eml()
+    } else {
+        upload_package()
+    }
+    return(invisible(NULL))
+}
+
+# run from the command line (Rscript); when this file is sourced, nothing below runs
+if (sys.nframe() == 0){
+    args <- commandArgs(trailingOnly=TRUE)
+    if (length(args) < 3){
+        stop('usage: Rscript adc_package.R step pkg_dir shared_dir [node]  (or: fetch pkg_dir shared_dir package_doi)')
+    }
+    step <- args[1]
+    node <- 'test'
+    doi <- NULL
+    if (length(args) >= 4){
+        if (step == 'fetch') doi <- args[4] else node <- args[4]
+    }
+    tryCatch(adc(step, args[2], args[3], node=node, doi=doi, base=getwd()),
+             adc_stop=function(e) quit(save='no', status=1))
 }
