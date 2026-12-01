@@ -28,7 +28,7 @@ Creators and contacts for this package, in the EMLassemblyline personnel format.
 - `contact` - point of contact for questions about the data (at least one required)
 - any other role (eg `field technician`) is listed as an associated party
 
-`userId` is the person's ORCID ID, eg `0000-0002-1017-9599`; it can be left blank for people without one. The full URL (`https://orcid.org/0000-0002-1017-9599`) is also accepted; anything else stops `template`. Each contact needs an `electronicMailAddress`. `projectTitle`, `fundingAgency`, and `fundingNumber` are only used for PI rows and can be left blank.
+`userId` is the person's ORCID ID, eg `0000-0002-1017-9599`; it can be left blank for people without one. The full URL (`https://orcid.org/0000-0002-1017-9599`) is also accepted; anything else stops `template`. Each contact needs an `electronicMailAddress`. `projectTitle`, `fundingAgency`, and `fundingNumber` are only used for PI rows in `shared/personnel.txt` (i.e., the file from this directory should only have creator and contact roles, not PI roles) and can be left blank.
 
 When adding files to a package already on the ADC, creators who are not already listed on the package are added to its citation; contacts are not changed.
 
