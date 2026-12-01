@@ -1,1 +1,2 @@
-<What the data are, where and when they were collected, and why.>
+<What the data are, where and when they were collected, and why. Keep the sentence below for all projects, and add to it to describe the current data package.>
+This data package was produced by the Evolving Meta-Ecosystems Institute (EvoME; NSF DBI-2320675), which creates research and training opportunities focused on how multiple levels of biological organization, from genes to meta-ecosystems, interact to shape connected river and tundra meta-ecosystems of the Alaskan Arctic.
