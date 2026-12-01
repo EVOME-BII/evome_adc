@@ -39,3 +39,5 @@ fadc55fc	Chapman Creek (CHAP)	CHAP	SOBRO	"67.055740, -150.350070"	Chapman Creek	
 5588af83	Roche Moutonnée Creek (ROCH)	ROCH	CEBRO	"68.373168, -149.316450"	Roche Moutonnée Creek	birds
 ed92529a	South Fork Fish Creek (SFFI)	SFFI	SOBRO	"66.520680, -150.748840"	South Fork Fish Creek	secondary
 d7560ac5	East Douglas Creek (EDUG)	EDUG	SOBRO	"66.855420, -150.558320"	East Douglas Creek	core
+3f830026	Badger Slough (BADG)	BADG	SOBRO	64.814139, -147.411989	Badger Slough	fish
+c483c3f3	Toolik Lake (TOLA)	TOLA	CEBRO	68.629028, -149.600389	Toolik Lake	fish
