@@ -109,7 +109,7 @@ evome_adc/
     └── eml/                        # created by `eml`
 ```
 
-Package directories are not tracked by git (see `.gitignore`): their data and EML go to the ADC, not this repository. The package directory name is used for the EML file name (eg `willow_growth_metadata.xml`). All `.txt` input files are tab-delimited with a header row unless noted. Files can be edited in a text editor or a spreadsheet; spreadsheets must be saved as tab-delimited text with UTF-8 encoding.
+Package directories are not tracked by git (see `.gitignore`): their data and EML go to the ADC, not this repository. The package directory name is used for the EML file name (eg `willow_growth_metadata.xml`). All `.txt` input files are tab-delimited with a header row unless noted. The table files a package uses (`personnel.txt`, `keywords.txt`, `tables.txt`, and `templates/catvars_*.txt`) can be edited in Excel, saved with File > Save As > "Tab Delimited Text (.txt)" ("Text (Tab delimited)" on Windows) under the same file name; this works unless a file has accented or other non-English characters (eg é), which Excel does not save as UTF-8, so those files are edited in a text editor that saves UTF-8. Dashboard exports are not opened and saved in Excel, which rewrites dates like `2025-07-12` as `7/12/2025`.
 
 Text in angle brackets (eg `<surName>`) is placeholder text. `template` and `eml` stop and list the file and line if any placeholder text is left in a package or shared file.
 
@@ -250,7 +250,7 @@ TO DO before running `eml`:
 ================================================================================
 ```
 
-Fill in the `definition` column for those rows:
+Fill in the `definition` column for those rows. `catvars_*.txt` can be edited in Excel: save with File > Save As > "Tab Delimited Text (.txt)" ("Text (Tab delimited)" on Windows) under the same file name, and delete any blank columns to the right of the table first. A file with accented or other non-English characters (eg é) is edited in a text editor that saves UTF-8 instead.
 
 ```
 attributeName	code	definition

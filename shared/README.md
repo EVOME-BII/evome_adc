@@ -81,4 +81,4 @@ units <- EML::get_unitList()$units
 units[grepl('day', units$id, ignore.case=TRUE), c('id', 'unitType')]
 ```
 
-The file can be edited in a text editor or a spreadsheet; if using a spreadsheet, save it as tab-delimited text with UTF-8 encoding. Units that are not in the EML dictionary are not supported by this script.
+The file can be edited in a text editor, or in Excel, saved with File > Save As > "Tab Delimited Text (.txt)" ("Text (Tab delimited)" on Windows) under the same file name; this works unless a unit has accented or other non-English characters. Units that are not in the EML dictionary are not supported by this script.

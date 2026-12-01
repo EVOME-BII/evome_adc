@@ -22,7 +22,7 @@ Plain text. The abstract summarizes what the data are and why they were collecte
 
 ## personnel.txt
 
-Creators and contacts for this package, in the EMLassemblyline personnel format. Each person needs one row per role. The PI row(s) in `shared/project_personnel.txt` are added automatically. Required columns: `givenName`, `surName`, `role`.
+Creators and contacts for this package, in the EMLassemblyline personnel format. Each person needs one row per role. The PI row(s) in `shared/project_personnel.txt` are added automatically. Required columns: `givenName`, `surName`, `role`. Can be edited in Excel: save with File > Save As > "Tab Delimited Text (.txt)" ("Text (Tab delimited)" on Windows) under the same file name, and delete any blank columns to the right of the table first. A file with accented or other non-English characters (eg é) is edited in a text editor that saves UTF-8 instead.
 
 - `creator` - listed as an author in the data citation, in row order (at least one required)
 - `contact` - point of contact for questions about the data (at least one required)
@@ -41,7 +41,7 @@ Jane	A	Doe	University of Connecticut	jane.doe@uconn.edu	0000-0000-0000-0000	cont
 
 ## keywords.txt (optional)
 
-Keywords for this package only, in the same format as `shared/project_keywords.txt`. Required column: `keyword`. Put each keyword on its own line. Keywords are usually 1-2 words; a 3-word keyword gets a warning, and more than 3 words stops `template`. Add one row per keyword; they are combined with the shared keywords when `template` runs, so re-run `template` after editing this file. When adding files to a package already on the ADC, only keywords the package does not already have are added.
+Keywords for this package only, in the same format as `shared/project_keywords.txt`. Required column: `keyword`. Put each keyword on its own line. Keywords are usually 1-2 words; a 3-word keyword gets a warning, and more than 3 words stops `template`. Add one row per keyword; they are combined with the shared keywords when `template` runs, so re-run `template` after editing this file. When adding files to a package already on the ADC, only keywords the package does not already have are added. Can be edited in Excel: save with File > Save As > "Tab Delimited Text (.txt)" ("Text (Tab delimited)" on Windows) under the same file name, and delete any blank columns to the right of the table first. A file with accented or other non-English characters (eg é) is edited in a text editor that saves UTF-8 instead.
 
 ```
 keyword	keywordThesaurus
@@ -58,7 +58,7 @@ Not part of `package_template/`. Create it only when `shared/project_ethics.txt`
 
 ## tables.txt (optional)
 
-A short description of each cleaned data file. Required column: `file`. The `file` column must match the data file name in `dashboard/` exactly; `template` stops if a row names a file that is not there. Files without a description use their file name as the description, which curators will ask to have replaced; `template` lists them in a warning.
+A short description of each cleaned data file. Required column: `file`. The `file` column must match the data file name in `dashboard/` exactly; `template` stops if a row names a file that is not there. Files without a description use their file name as the description, which curators will ask to have replaced; `template` lists them in a warning. Can be edited in Excel: save with File > Save As > "Tab Delimited Text (.txt)" ("Text (Tab delimited)" on Windows) under the same file name, and delete any blank columns to the right of the table first. A file with accented or other non-English characters (eg é) is edited in a text editor that saves UTF-8 instead.
 
 ```
 file	description
