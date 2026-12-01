@@ -4,11 +4,15 @@ Format and content of each file in `shared/`. These files are used by every pack
 
 ## project_personnel.txt
 
-The EVOME project PI, in the EMLassemblyline personnel format (see [personnel.txt](../package_template/README.md#personneltxt)). These rows are added to every package's personnel, ahead of the package's own rows, so the project title and funding are the same for every package. Creators and contacts go in each package's `personnel.txt`. Required columns: `givenName`, `surName`, `role`.
+The EVOME project PI and co-PI, in the EMLassemblyline personnel format (see [personnel.txt](../package_template/README.md#personneltxt)). These rows are added to every package's personnel, ahead of the package's own rows, so the project title and funding are the same for every package. Creators and contacts go in each package's `personnel.txt`. Required columns: `givenName`, `surName`, `role`.
+
+- `PI` - the first `PI` row sets the project title and funding
+- `coPrincipalInvestigator` - listed with the PI under Project Information, and under Co-Principal Investigators in the ADC web form (`collaboratingPrincipalInvestigator` is handled the same way)
 
 ```
 givenName	middleInitial	surName	organizationName	electronicMailAddress	userId	role	projectTitle	fundingAgency	fundingNumber
 Linda	A	Deegan	Woodwell Climate Research Center	ldeegan@woodwellclimate.org	0000-0002-1017-9599	PI	BII: Evolving Meta-Ecosystems in the Arctic	National Science Foundation	2320675
+Mark	C	Urban	University of Connecticut	mark.urban@uconn.edu	0000-0003-3962-4091	coPrincipalInvestigator	BII: Evolving Meta-Ecosystems in the Arctic	National Science Foundation	2320675
 ```
 
 ## project_keywords.txt
