@@ -45,7 +45,7 @@
 #    - tables.txt (optional) - tab delimited with columns `file` and `description` for each data file
 #    - dashboard/ - the three EVOME dashboard exports above for each data file in this package
 # shared_dir - directory with files used by every package:
-#    - project_personnel.txt - EMLassemblyline format; PI row(s) with project/funding info and co-PI row(s), added to package personnel
+#    - project_personnel.txt - EMLassemblyline format; PI row with project/funding info and other PI/co-PI rows, added to package personnel
 #    - project_keywords.txt - keywords used by every package (eg EVOME)
 #    - award.txt - tab delimited with columns funderName, funderIdentifier, awardNumber, title, awardUrl
 #    - project_ethics.txt - Ethical Research Practices statement for permits that cover all of EVOME
@@ -145,7 +145,8 @@ INPUT_COLUMNS <- list(
 MAX_KEYWORD_WORDS <- c(warn=2, stop=3)    # keywords longer than warn get a warning; longer than stop stop the script
 ORCID_PATTERN <- '[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]'
 # roles in project_personnel.txt that are listed with the PI in the project personnel
-CO_PI_ROLES <- c('coPrincipalInvestigator', 'collaboratingPrincipalInvestigator')
+# (a second `PI` row would make a separate relatedProject in EMLassemblyline)
+PROJECT_ROLES <- c('principalInvestigator', 'coPrincipalInvestigator', 'collaboratingPrincipalInvestigator')
 EMAIL_PATTERN <- '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'
 
 print(format(Sys.time(), format="%B %d %Y %T"))
@@ -1036,7 +1037,7 @@ add_adc_fields <- function(eml, info, shared_dir, krewes, license){
     # Notes
     # -----
     # - NSF award goes in project/award (what the ADC Funding field and portal Award Number rules use)
-    # - co-PIs in project_personnel.txt are added to project/personnel (shown with the PI under Project Information)
+    # - other PIs and co-PIs in project_personnel.txt are added to project/personnel (shown with the PI under Project Information)
     # - data sensitivity is a dataset-level annotation (NCEAS SENSO ontology), so dataset needs an id
     # - Ethical Research Practices is a methodStep whose section title matches the ADC editor's
     #----------------------------------------------------------------#
@@ -1052,13 +1053,13 @@ add_adc_fields <- function(eml, info, shared_dir, krewes, license){
     for (i in seq_along(personnel)){
         if (identical(personnel[[i]]$role, 'Principal Investigator')) personnel[[i]]$role <- 'principalInvestigator'
     }
-    # co-PIs from project_personnel.txt next to the PI (EMLassemblyline only lists them as associated parties)
-    co_pis <- read_tab(file.path(shared_dir, 'project_personnel.txt'), INPUT_COLUMNS$personnel)$data
-    co_pis <- co_pis[co_pis$role %in% CO_PI_ROLES, ]
+    # other PIs and co-PIs from project_personnel.txt next to the PI (EMLassemblyline only lists them as associated parties)
+    project_people <- read_tab(file.path(shared_dir, 'project_personnel.txt'), INPUT_COLUMNS$personnel)$data
+    project_people <- project_people[project_people$role %in% PROJECT_ROLES, ]
     for (party in as_eml_list(eml$dataset$associatedParty, 'individualName')){
         name <- paste(unlist(party$individualName$givenName)[1], party$individualName$surName)
-        if (is.null(party$role) || !party$role %in% CO_PI_ROLES) next
-        if (name %in% paste(co_pis$givenName, co_pis$surName)) personnel <- c(personnel, list(party))
+        if (is.null(party$role) || !party$role %in% PROJECT_ROLES) next
+        if (name %in% paste(project_people$givenName, project_people$surName)) personnel <- c(personnel, list(party))
     }
     eml$dataset$project$personnel <- personnel
 

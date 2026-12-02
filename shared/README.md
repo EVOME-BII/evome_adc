@@ -4,15 +4,19 @@ Format and content of each file in `shared/`. These files are used by every pack
 
 ## project_personnel.txt
 
-The EVOME project PI and co-PI, in the EMLassemblyline personnel format (see [personnel.txt](../package_template/README.md#personneltxt)). These rows are added to every package's personnel, ahead of the package's own rows, so the project title and funding are the same for every package. Creators and contacts go in each package's `personnel.txt`. Required columns: `givenName`, `surName`, `role`.
+The EVOME project PIs and co-PIs, in the EMLassemblyline personnel format (see [personnel.txt](../package_template/README.md#personneltxt)). These rows are added to every package's personnel, ahead of the package's own rows, so the project title and funding are the same for every package. Creators and contacts go in each package's `personnel.txt`. Required columns: `givenName`, `surName`, `role`.
 
-- `PI` - the first `PI` row sets the project title and funding
-- `coPrincipalInvestigator` - listed with the PI under Project Information, and under Co-Principal Investigators in the ADC web form (`collaboratingPrincipalInvestigator` is handled the same way)
+- `PI` - the PI on the NSF award; this row sets the project title and funding. Only one row has this role: EMLassemblyline writes each additional `PI` row as a separate related project
+- `principalInvestigator` - another PI, listed with the `PI` row under Project Information
+- `coPrincipalInvestigator` - a co-PI, listed with the PIs under Project Information (`collaboratingPrincipalInvestigator` is handled the same way)
 
 ```
 givenName	middleInitial	surName	organizationName	electronicMailAddress	userId	role	projectTitle	fundingAgency	fundingNumber
 Linda	A	Deegan	Woodwell Climate Research Center	ldeegan@woodwellclimate.org	0000-0002-1017-9599	PI	BII: Evolving Meta-Ecosystems in the Arctic	National Science Foundation	2320675
-Mark	C	Urban	University of Connecticut	mark.urban@uconn.edu	0000-0003-3962-4091	coPrincipalInvestigator	BII: Evolving Meta-Ecosystems in the Arctic	National Science Foundation	2320675
+Mark	C	Urban	University of Connecticut	mark.urban@uconn.edu	0000-0003-3962-4091	principalInvestigator	BII: Evolving Meta-Ecosystems in the Arctic	National Science Foundation	2320675
+Christopher		Neill	Woodwell Climate Research Center	cneill@woodwellclimate.org	0000-0002-0232-8371	coPrincipalInvestigator	BII: Evolving Meta-Ecosystems in the Arctic	National Science Foundation	2320675
+Natalie	T	Boelman	Lamont-Doherty Earth Observatory, Columbia University	nboelman@ldeo.columbia.edu	0000-0003-3716-2372	coPrincipalInvestigator	BII: Evolving Meta-Ecosystems in the Arctic	National Science Foundation	2320675
+Jill	L	Wegrzyn	University of Connecticut	jill.wegrzyn@uconn.edu	0000-0001-5923-0888	coPrincipalInvestigator	BII: Evolving Meta-Ecosystems in the Arctic	National Science Foundation	2320675
 ```
 
 ## project_keywords.txt

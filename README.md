@@ -125,6 +125,8 @@ Copy `package_template/` to a new directory named for the package (lowercase, un
 cp -r package_template willow_growth
 ```
 
+The copy can also be made in Finder (select `package_template`, then File > Duplicate) or Windows File Explorer (copy and paste `package_template`), and the copy renamed (eg from `package_template copy` or `package_template - Copy` to `willow_growth`).
+
 Then go through every file in the new directory. The format of each file, with examples, is in **[package_template/README.md](package_template/README.md)**.
 
 | file | required | what to do |
@@ -280,7 +282,7 @@ This writes `willow_growth/eml/willow_growth_metadata.xml` and validates it. It 
   [1] "no ethics file for krewe: insect_krewe (no krewe-specific permits added; create ethics_insect_krewe.txt in shared/ if there are any)"
   ```
 - the license (CC0 or CC-BY, from the datasheet exports) as the Usage Rights text
-- the PI role as `principalInvestigator`, and the co-PI(s) from `shared/project_personnel.txt` listed with the PI as project personnel
+- the PI role as `principalInvestigator`, and the other PIs and co-PIs from `shared/project_personnel.txt` listed with the PI as project personnel
 
 A valid file prints `TRUE` from the validator, then:
 
