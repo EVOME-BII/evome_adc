@@ -10,6 +10,8 @@ The EVOME project PIs and co-PIs, in the EMLassemblyline personnel format (see [
 - `principalInvestigator` - another PI, listed with the `PI` row under Project Information
 - `coPrincipalInvestigator` - a co-PI, listed with the PIs under Project Information (`collaboratingPrincipalInvestigator` is handled the same way)
 
+People in this file are listed only under Project Information. Anyone who is also a creator or contact of a package is added to that package's `personnel.txt` with that role.
+
 ```
 givenName	middleInitial	surName	organizationName	electronicMailAddress	userId	role	projectTitle	fundingAgency	fundingNumber
 Linda	A	Deegan	Woodwell Climate Research Center	ldeegan@woodwellclimate.org	0000-0002-1017-9599	PI	BII: Evolving Meta-Ecosystems in the Arctic	National Science Foundation	2320675

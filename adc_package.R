@@ -1037,7 +1037,8 @@ add_adc_fields <- function(eml, info, shared_dir, krewes, license){
     # Notes
     # -----
     # - NSF award goes in project/award (what the ADC Funding field and portal Award Number rules use)
-    # - other PIs and co-PIs in project_personnel.txt are added to project/personnel (shown with the PI under Project Information)
+    # - other PIs and co-PIs in project_personnel.txt are moved from associatedParty to project/personnel
+    #   (shown with the PI under Project Information only)
     # - data sensitivity is a dataset-level annotation (NCEAS SENSO ontology), so dataset needs an id
     # - Ethical Research Practices is a methodStep whose section title matches the ADC editor's
     #----------------------------------------------------------------#
@@ -1053,15 +1054,21 @@ add_adc_fields <- function(eml, info, shared_dir, krewes, license){
     for (i in seq_along(personnel)){
         if (identical(personnel[[i]]$role, 'Principal Investigator')) personnel[[i]]$role <- 'principalInvestigator'
     }
-    # other PIs and co-PIs from project_personnel.txt next to the PI (EMLassemblyline only lists them as associated parties)
+    # other PIs and co-PIs from project_personnel.txt next to the PI (EMLassemblyline lists them as associated parties,
+    # so they are moved from there to the project)
     project_people <- read_tab(file.path(shared_dir, 'project_personnel.txt'), INPUT_COLUMNS$personnel)$data
     project_people <- project_people[project_people$role %in% PROJECT_ROLES, ]
+    parties <- list()
     for (party in as_eml_list(eml$dataset$associatedParty, 'individualName')){
         name <- paste(unlist(party$individualName$givenName)[1], party$individualName$surName)
-        if (is.null(party$role) || !party$role %in% PROJECT_ROLES) next
-        if (name %in% paste(project_people$givenName, project_people$surName)) personnel <- c(personnel, list(party))
+        if (!is.null(party$role) && party$role %in% PROJECT_ROLES && name %in% paste(project_people$givenName, project_people$surName)){
+            personnel <- c(personnel, list(party))
+        } else {
+            parties <- c(parties, list(party))
+        }
     }
     eml$dataset$project$personnel <- personnel
+    eml$dataset$associatedParty <- if (length(parties) > 0) parties else NULL
 
     # license text as the ADC web form writes it
     eml$dataset$intellectualRights <- list(para=unname(LICENSE_TEXT[license]))

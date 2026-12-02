@@ -282,7 +282,7 @@ This writes `willow_growth/eml/willow_growth_metadata.xml` and validates it. It 
   [1] "no ethics file for krewe: insect_krewe (no krewe-specific permits added; create ethics_insect_krewe.txt in shared/ if there are any)"
   ```
 - the license (CC0 or CC-BY, from the datasheet exports) as the Usage Rights text
-- the PI role as `principalInvestigator`, and the other PIs and co-PIs from `shared/project_personnel.txt` listed with the PI as project personnel
+- the PI role as `principalInvestigator`, and the other PIs and co-PIs from `shared/project_personnel.txt` listed with the PI as project personnel (under Project Information on the landing page, not with the package's people)
 
 A valid file prints `TRUE` from the validator, then:
 

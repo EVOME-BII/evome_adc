@@ -22,13 +22,17 @@ Plain text. The abstract summarizes what the data are and why they were collecte
 
 ## personnel.txt
 
-Creators and contacts for this package, in the EMLassemblyline personnel format. Each person needs one row per role. The PI row(s) in `shared/project_personnel.txt` are added automatically. Required columns: `givenName`, `surName`, `role`. Can be edited in Excel: save with File > Save As > "Tab Delimited Text (.txt)" ("Text (Tab delimited)" on Windows) under the same file name, and delete any blank columns to the right of the table first. A file with accented or other non-English characters (eg é) is edited in a text editor that saves UTF-8 instead.
+People for this package, in the EMLassemblyline personnel format. Each person needs one row per role. Required columns: `givenName`, `surName`, `role`. Can be edited in Excel: save with File > Save As > "Tab Delimited Text (.txt)" ("Text (Tab delimited)" on Windows) under the same file name, and delete any blank columns to the right of the table first. A file with accented or other non-English characters (eg é) is edited in a text editor that saves UTF-8 instead.
+
+`creator` and `contact` are the two roles with a set meaning. Any other role is free text describing what the person did:
 
 - `creator` - listed as an author in the data citation, in row order (at least one required)
 - `contact` - point of contact for questions about the data (at least one required)
-- any other role (eg `field technician`) is listed as an associated party
+- any other role (eg `field technician`, `lab technician`, `data manager`) - listed under People and Associated Parties with that role, shown on the landing page with its first letter capitalized (eg "Field technician")
 
-`userId` is the person's ORCID ID, eg `0000-0002-1017-9599`; it can be left blank for people without one. The full URL (`https://orcid.org/0000-0002-1017-9599`) is also accepted; anything else stops `template`. Each contact needs an `electronicMailAddress`. `projectTitle`, `fundingAgency`, and `fundingNumber` are only used for PI rows in `shared/personnel.txt` (i.e., the file from this directory should only have creator and contact roles, not PI roles) and can be left blank.
+The EVOME PIs and co-PIs in `shared/project_personnel.txt` are added automatically, and are listed only under Project Information. A PI or co-PI who is also a creator or contact of this package needs a row here with that role.
+
+`userId` is the person's ORCID ID, eg `0000-0002-1017-9599`; it can be left blank for people without one. The full URL (`https://orcid.org/0000-0002-1017-9599`) is also accepted; anything else stops `template`. Each contact needs an `electronicMailAddress`. `projectTitle`, `fundingAgency`, and `fundingNumber` are only used for PI rows in `shared/project_personnel.txt` (i.e., the file from this directory should not use the roles `PI`, `principalInvestigator`, or `coPrincipalInvestigator`) and can be left blank.
 
 When adding files to a package already on the ADC, creators who are not already listed on the package are added to its citation; contacts are not changed.
 
@@ -37,6 +41,7 @@ givenName	middleInitial	surName	organizationName	electronicMailAddress	userId	ro
 Jane	A	Doe	University of Connecticut	jane.doe@uconn.edu	0000-0000-0000-0000	creator			
 Sam		River	University of Alaska Fairbanks	sriver@alaska.edu	0000-0000-0000-0001	creator			
 Jane	A	Doe	University of Connecticut	jane.doe@uconn.edu	0000-0000-0000-0000	contact			
+Alex		Stone	University of Connecticut			field technician			
 ```
 
 ## keywords.txt (optional)
